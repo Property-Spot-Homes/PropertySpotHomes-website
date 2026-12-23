@@ -8,6 +8,7 @@ import { Property, ListingType, Configuration, PropertyCategory, PropertyStatus 
 import { propertyInputSchema, PropertyInput, slugify, formatIndianPrice } from '@/lib/validations/property';
 import { composeLocalityNameWithSide, toLocalitySlug } from '@/lib/utils/locality-helpers';
 import { mapPropertyRow } from '@/lib/utils/property-mapper';
+import { hasValidMapCoordinates } from '@/lib/utils/google-maps';
 import { buildPropertyGalleryImages } from '@/lib/utils/property-gallery';
 import {
   resolveEffectiveMedia,
@@ -414,7 +415,7 @@ async function enrichPropertyWithEffectiveMedia(
     projectId
       ? supabase
           .from('projects')
-          .select('id, name, slug, video_url, is_published')
+          .select('id, name, slug, video_url, is_published, google_maps_link, map_lat, map_lng')
           .eq('id', projectId)
           .maybeSingle()
       : Promise.resolve({ data: null as any }),
@@ -467,6 +468,16 @@ async function enrichPropertyWithEffectiveMedia(
   if (projectRow) {
     property.project_name = projectRow.name ?? null;
     property.project_slug = projectRow.slug ?? null;
+    if (!property.google_maps_link && projectRow.google_maps_link) {
+      property.google_maps_link = projectRow.google_maps_link;
+    }
+    if (
+      !hasValidMapCoordinates(property.map_lat, property.map_lng) &&
+      hasValidMapCoordinates(projectRow.map_lat, projectRow.map_lng)
+    ) {
+      property.map_lat = Number(projectRow.map_lat);
+      property.map_lng = Number(projectRow.map_lng);
+    }
 
     const { data: siblings } = await supabase
       .from('properties')
@@ -506,7 +517,9 @@ const fetchPropertyBySlugCached = cache(
             slug,
             region,
             description,
-            avg_price_sqft
+            avg_price_sqft,
+            center_lat,
+            center_lng
           ),
           property_media (
             url,

@@ -13,6 +13,7 @@ import { PropertyLocationMap } from '@/components/property/PropertyLocationMap';
 import { PropertyImageGallery } from '@/components/property/PropertyImageGallery';
 import {
   buildGoogleMapsDirectionsUrl,
+  hasValidMapCoordinates,
   validateGoogleMapsUrl,
 } from '@/lib/utils/google-maps';
 import { parseVideoLink } from '@/lib/utils/video-link';
@@ -116,13 +117,21 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
 
   const mapsCheck = validateGoogleMapsUrl(property.google_maps_link);
   const safeGoogleMapsUrl = mapsCheck.valid ? mapsCheck.normalizedUrl : null;
-  const hasCoords =
-    property.map_lat !== null &&
-    property.map_lat !== undefined &&
-    property.map_lng !== null &&
-    property.map_lng !== undefined &&
-    Number.isFinite(Number(property.map_lat)) &&
-    Number.isFinite(Number(property.map_lng));
+  const hasCoords = hasValidMapCoordinates(property.map_lat, property.map_lng);
+  const hasLocalityCoords = hasValidMapCoordinates(
+    property.locality_lat,
+    property.locality_lng
+  );
+  const mapDisplayLat = hasCoords
+    ? Number(property.map_lat)
+    : hasLocalityCoords
+    ? Number(property.locality_lat)
+    : null;
+  const mapDisplayLng = hasCoords
+    ? Number(property.map_lng)
+    : hasLocalityCoords
+    ? Number(property.locality_lng)
+    : null;
   const directionsUrl = hasCoords
     ? buildGoogleMapsDirectionsUrl(property.map_lat, property.map_lng)
     : null;
@@ -500,7 +509,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                   </p>
                 )}
 
-                {(safeGoogleMapsUrl || (directionsUrl && hasCoords)) && (
+                {(safeGoogleMapsUrl || (directionsUrl && hasCoords) || (mapDisplayLat !== null && mapDisplayLng !== null)) && (
                   <div className="pt-3 border-t border-border/60 space-y-3">
                     <div className="flex flex-wrap items-center gap-2.5">
                       {safeGoogleMapsUrl && (
@@ -527,14 +536,16 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                       )}
                     </div>
 
-                    {hasCoords && (
+                    {mapDisplayLat !== null && mapDisplayLng !== null && (
                       <PropertyLocationMap
                         title={property.title}
                         localityName={property.locality_name}
                         localitySlug={property.locality_slug}
-                        lat={Number(property.map_lat)}
-                        lng={Number(property.map_lng)}
+                        lat={mapDisplayLat}
+                        lng={mapDisplayLng}
                         isProduction={isProd}
+                        zoom={hasCoords ? 16 : 14}
+                        isApproximate={!hasCoords}
                       />
                     )}
                   </div>

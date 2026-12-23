@@ -78,6 +78,8 @@ export interface Property {
   updated_at?: string;
   map_lat?: number | null;
   map_lng?: number | null;
+  locality_lat?: number | null;
+  locality_lng?: number | null;
   // Phase 2 planned fields (optional for now)
   furnishing?: 'Unfurnished' | 'Semi-Furnished' | 'Fully Furnished';
   parking?: 'No Parking' | '2 Wheeler' | '4 Wheeler' | '2 Wheeler + 4 Wheeler';

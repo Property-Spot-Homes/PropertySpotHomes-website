@@ -41,7 +41,7 @@ import {
   type AdminProjectDetail,
 } from '@/lib/api/projects-admin';
 import { uploadFileToR2, deleteFileFromR2 } from '@/lib/upload/client-upload';
-import { validateGoogleMapsUrl } from '@/lib/utils/google-maps';
+import { hasValidMapCoordinates, validateGoogleMapsUrl } from '@/lib/utils/google-maps';
 import { parseVideoLink, validateVideoLinkInput } from '@/lib/utils/video-link';
 import { formatIndianPriceRange } from '@/lib/utils/format-indian';
 import { getProjectReraWarning } from '@/lib/validations/insights-admin';
@@ -197,15 +197,16 @@ export function ProjectWizardForm({
   const [fullAddress, setFullAddress] = useState(initialData?.full_address || '');
   const [googleMapsLink, setGoogleMapsLink] = useState(initialData?.google_maps_link || '');
   const [mapLat, setMapLat] = useState(
-    initialData?.map_lat !== null && initialData?.map_lat !== undefined
-      ? String(initialData.map_lat)
+    hasValidMapCoordinates(initialData?.map_lat, initialData?.map_lng)
+      ? String(initialData!.map_lat)
       : ''
   );
   const [mapLng, setMapLng] = useState(
-    initialData?.map_lng !== null && initialData?.map_lng !== undefined
-      ? String(initialData.map_lng)
+    hasValidMapCoordinates(initialData?.map_lat, initialData?.map_lng)
+      ? String(initialData!.map_lng)
       : ''
   );
+  const [resolvingMapLink, setResolvingMapLink] = useState(false);
   const [isFeatured, setIsFeatured] = useState(Boolean(initialData?.is_featured));
   const [sortOrder, setSortOrder] = useState(String(initialData?.sort_order ?? 100));
   const [isPublished, setIsPublished] = useState(Boolean(initialData?.is_published));
@@ -242,12 +243,53 @@ export function ProjectWizardForm({
 
   const effectiveSlug = slug.trim() || slugify(name) || 'project';
 
+  const resolveShortMapLink = async (rawUrl: string) => {
+    setResolvingMapLink(true);
+    try {
+      const res = await fetch('/api/admin/maps/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl }),
+      });
+      const json = (await res.json()) as {
+        success?: boolean;
+        coords?: { lat: number; lng: number } | null;
+        error?: string;
+      };
+      if (json.coords && hasValidMapCoordinates(json.coords.lat, json.coords.lng)) {
+        setMapLat(String(json.coords.lat));
+        setMapLng(String(json.coords.lng));
+        toast({
+          title: 'Coordinates Extracted',
+          description: `Pinned ${json.coords.lat}, ${json.coords.lng} from Google Maps link.`,
+          type: 'success',
+        });
+      } else {
+        toast({
+          title: 'Could Not Extract Pin',
+          description: json.error || 'Enter Latitude and Longitude manually or paste a full Google Maps URL.',
+          type: 'info',
+        });
+      }
+    } catch {
+      toast({
+        title: 'Resolve Failed',
+        description: 'Could not reach server to resolve the Google Maps link.',
+        type: 'error',
+      });
+    } finally {
+      setResolvingMapLink(false);
+    }
+  };
+
   const handleGoogleMapsLinkChange = (value: string) => {
     setGoogleMapsLink(value);
     const parsed = validateGoogleMapsUrl(value);
     if (parsed.valid && parsed.coords && mapLat.trim() === '' && mapLng.trim() === '') {
       setMapLat(String(parsed.coords.lat));
       setMapLng(String(parsed.coords.lng));
+    } else if (parsed.valid && parsed.isShortLink && mapLat.trim() === '' && mapLng.trim() === '') {
+      void resolveShortMapLink(value);
     }
   };
 
@@ -791,12 +833,30 @@ export function ProjectWizardForm({
               </div>
               <Input
                 label="Google Maps Link (Optional)"
-                placeholder="https://www.google.com/maps/..."
+                placeholder="https://www.google.com/maps/... or https://maps.app.goo.gl/..."
                 value={googleMapsLink}
                 onChange={(e) => handleGoogleMapsLinkChange(e.target.value)}
               />
               {!mapsValidation.valid && googleMapsLink.trim() !== '' && (
                 <p className="text-xs text-error">{mapsValidation.error}</p>
+              )}
+              {mapsValidation.valid && mapsValidation.isShortLink && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  <span>Short Google Maps link detected. Extract coordinates for the map pin:</span>
+                  <button
+                    type="button"
+                    disabled={resolvingMapLink}
+                    onClick={() => void resolveShortMapLink(googleMapsLink)}
+                    className="inline-flex items-center gap-1 font-semibold text-brand-orange hover:underline disabled:opacity-60"
+                  >
+                    {resolvingMapLink ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <MapPin className="w-3.5 h-3.5" />
+                    )}
+                    <span>{resolvingMapLink ? 'Extracting...' : 'Extract Coordinates'}</span>
+                  </button>
+                </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input

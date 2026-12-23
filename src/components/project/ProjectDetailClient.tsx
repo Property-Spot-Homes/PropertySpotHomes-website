@@ -24,6 +24,7 @@ import type { PublicProjectDetail } from '@/lib/api/projects-public';
 import { formatIndianPriceRange } from '@/lib/utils/format-indian';
 import {
   buildGoogleMapsDirectionsUrl,
+  hasValidMapCoordinates,
   validateGoogleMapsUrl,
 } from '@/lib/utils/google-maps';
 import type { PhotoGalleryBucket } from '@/lib/utils/effective-media';
@@ -112,11 +113,21 @@ export function ProjectDetailClient({
 
   const mapsCheck = validateGoogleMapsUrl(project.google_maps_link);
   const safeMapsUrl = mapsCheck.valid ? mapsCheck.normalizedUrl : null;
-  const hasCoords =
-    project.map_lat !== null &&
-    project.map_lng !== null &&
-    Number.isFinite(project.map_lat) &&
-    Number.isFinite(project.map_lng);
+  const hasCoords = hasValidMapCoordinates(project.map_lat, project.map_lng);
+  const hasLocalityCoords = hasValidMapCoordinates(
+    project.locality_lat,
+    project.locality_lng
+  );
+  const mapDisplayLat = hasCoords
+    ? Number(project.map_lat)
+    : hasLocalityCoords
+    ? Number(project.locality_lat)
+    : null;
+  const mapDisplayLng = hasCoords
+    ? Number(project.map_lng)
+    : hasLocalityCoords
+    ? Number(project.locality_lng)
+    : null;
   const directionsUrl = hasCoords
     ? buildGoogleMapsDirectionsUrl(project.map_lat, project.map_lng)
     : null;
@@ -487,7 +498,7 @@ export function ProjectDetailClient({
             </div>
 
             {/* Map */}
-            {(hasCoords || safeMapsUrl) && (
+            {(hasCoords || hasLocalityCoords || safeMapsUrl) && (
               <div className="bg-white rounded-2xl p-6 border border-border shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xl font-bold font-heading text-ink">
@@ -518,14 +529,16 @@ export function ProjectDetailClient({
                     )}
                   </div>
                 </div>
-                {hasCoords && (
+                {mapDisplayLat !== null && mapDisplayLng !== null && (
                   <PropertyLocationMap
-                    lat={project.map_lat!}
-                    lng={project.map_lng!}
+                    lat={mapDisplayLat}
+                    lng={mapDisplayLng}
                     title={project.name}
                     localityName={project.locality_name}
                     localitySlug={project.locality_slug}
                     isProduction={process.env.NODE_ENV === 'production'}
+                    zoom={hasCoords ? 16 : 14}
+                    isApproximate={!hasCoords}
                   />
                 )}
               </div>

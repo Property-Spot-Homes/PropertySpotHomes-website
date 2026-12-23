@@ -2,6 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsEmbedUrl,
+  hasValidMapCoordinates,
   isShortGoogleMapsUrl,
   MAX_GOOGLE_MAPS_URL_LENGTH,
   parseGoogleMapsCoordinates,
@@ -85,5 +87,25 @@ describe('parseGoogleMapsCoordinates & short links', () => {
     );
     assert.equal(buildGoogleMapsDirectionsUrl(95, 72.8), null);
     assert.equal(buildGoogleMapsDirectionsUrl(null, 72.8), null);
+    assert.equal(buildGoogleMapsDirectionsUrl(0, 0), null);
+  });
+
+  it('rejects Null Island (0, 0), parses !1d!2d directions URLs, and builds embed URLs', () => {
+    assert.equal(hasValidMapCoordinates(0, 0), false);
+    assert.equal(hasValidMapCoordinates('0', '0'), false);
+    assert.equal(hasValidMapCoordinates(19.394176, 72.843623), true);
+
+    const dirUrl =
+      'https://www.google.com/maps/dir/19.45,72.79/Seabreeze/@19.45,72.77,15z/data=!1m5!1m1!1s0x0:0x0!2m2!1d72.8058343!2d19.4752792';
+    assert.deepEqual(parseGoogleMapsCoordinates(dirUrl), {
+      lat: 19.475279,
+      lng: 72.805834,
+    });
+
+    assert.equal(
+      buildGoogleMapsEmbedUrl(19.394176, 72.843623, 16),
+      'https://maps.google.com/maps?q=19.394176%2C72.843623&z=16&output=embed'
+    );
+    assert.equal(buildGoogleMapsEmbedUrl(0, 0), null);
   });
 });

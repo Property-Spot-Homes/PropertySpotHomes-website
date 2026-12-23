@@ -16,7 +16,7 @@ import { MediaUploader } from '@/components/admin/MediaUploader';
 import { LocalityCombobox } from '@/components/admin/LocalityCombobox';
 import { AmenitiesSelector } from '@/components/admin/AmenitiesSelector';
 import { formatIndianPrice, type NewInlineLocalityInput } from '@/lib/validations/property';
-import { validateGoogleMapsUrl } from '@/lib/utils/google-maps';
+import { hasValidMapCoordinates, validateGoogleMapsUrl } from '@/lib/utils/google-maps';
 
 const POPULAR_AMENITIES = [
   'Clubhouse',
@@ -83,15 +83,16 @@ export function PropertyForm({ initialData, localities, projects = [], mode }: P
   const [fullAddress, setFullAddress] = useState(initialData?.full_address || '');
   const [googleMapsLink, setGoogleMapsLink] = useState(initialData?.google_maps_link || '');
   const [mapLat, setMapLat] = useState<string>(
-    initialData?.map_lat !== null && initialData?.map_lat !== undefined
-      ? String(initialData.map_lat)
+    hasValidMapCoordinates(initialData?.map_lat, initialData?.map_lng)
+      ? String(initialData!.map_lat)
       : ''
   );
   const [mapLng, setMapLng] = useState<string>(
-    initialData?.map_lng !== null && initialData?.map_lng !== undefined
-      ? String(initialData.map_lng)
+    hasValidMapCoordinates(initialData?.map_lat, initialData?.map_lng)
+      ? String(initialData!.map_lng)
       : ''
   );
+  const [resolvingMapLink, setResolvingMapLink] = useState(false);
   const [furnishing, setFurnishing] = useState(initialData?.furnishing || 'Unfurnished');
   const [parking, setParking] = useState(initialData?.parking || 'No Parking');
   const [bathrooms, setBathrooms] = useState<number | string>(initialData?.bathrooms ?? 2);
@@ -110,12 +111,52 @@ export function PropertyForm({ initialData, localities, projects = [], mode }: P
 
   const mapsValidation = validateGoogleMapsUrl(googleMapsLink);
 
+  const resolveShortMapLink = async (rawUrl: string) => {
+    setResolvingMapLink(true);
+    try {
+      const res = await fetch('/api/admin/maps/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl }),
+      });
+      const json = (await res.json()) as {
+        coords?: { lat: number; lng: number } | null;
+        error?: string;
+      };
+      if (json.coords && hasValidMapCoordinates(json.coords.lat, json.coords.lng)) {
+        setMapLat(String(json.coords.lat));
+        setMapLng(String(json.coords.lng));
+        toast({
+          title: 'Coordinates Extracted',
+          description: `Pinned ${json.coords.lat}, ${json.coords.lng} from Google Maps link.`,
+          type: 'success',
+        });
+      } else {
+        toast({
+          title: 'Could Not Extract Pin',
+          description: json.error || 'Enter Latitude and Longitude manually or paste a full Google Maps URL.',
+          type: 'info',
+        });
+      }
+    } catch {
+      toast({
+        title: 'Resolve Failed',
+        description: 'Could not reach server to resolve the Google Maps link.',
+        type: 'error',
+      });
+    } finally {
+      setResolvingMapLink(false);
+    }
+  };
+
   const handleGoogleMapsLinkChange = (value: string) => {
     setGoogleMapsLink(value);
     const parsed = validateGoogleMapsUrl(value);
     if (parsed.valid && parsed.coords && mapLat.trim() === '' && mapLng.trim() === '') {
       setMapLat(String(parsed.coords.lat));
       setMapLng(String(parsed.coords.lng));
+    } else if (parsed.valid && parsed.isShortLink && mapLat.trim() === '' && mapLng.trim() === '') {
+      void resolveShortMapLink(value);
     }
   };
 
@@ -526,9 +567,18 @@ export function PropertyForm({ initialData, localities, projects = [], mode }: P
                 )}
 
                 {mapsValidation.valid && mapsValidation.isShortLink && (
-                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                    Short link detected. For an embedded map preview &amp; &quot;Get directions&quot; link, enter Latitude and Longitude manually below.
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    <span>Short link detected. Extract Latitude &amp; Longitude automatically or enter manually below:</span>
+                    <button
+                      type="button"
+                      disabled={resolvingMapLink}
+                      onClick={() => void resolveShortMapLink(googleMapsLink)}
+                      className="inline-flex items-center gap-1 font-semibold text-brand-orange hover:underline disabled:opacity-60"
+                    >
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>{resolvingMapLink ? 'Extracting...' : 'Extract Coordinates'}</span>
+                    </button>
+                  </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useInView } from '@/components/insights/useInView';
 import type { HeatmapMarkerItem } from '@/lib/utils/heatmap-stats';
+import { buildGoogleMapsEmbedUrl } from '@/lib/utils/google-maps';
 
 const DynamicLeafletMap = dynamic(
   () =>
@@ -24,6 +25,8 @@ interface PropertyLocationMapProps {
   lat: number;
   lng: number;
   isProduction: boolean;
+  zoom?: number;
+  isApproximate?: boolean;
 }
 
 export function PropertyLocationMap({
@@ -33,8 +36,13 @@ export function PropertyLocationMap({
   lat,
   lng,
   isProduction,
+  zoom = 16,
+  isApproximate = false,
 }: PropertyLocationMapProps) {
   const [containerRef, isVisible] = useInView('200px');
+  const envTileUrl = process.env.NEXT_PUBLIC_MAP_TILE_URL?.trim();
+  const useGoogleEmbedFallback = isProduction && !envTileUrl;
+  const googleEmbedUrl = buildGoogleMapsEmbedUrl(lat, lng, zoom);
 
   const markers: HeatmapMarkerItem[] = [
     {
@@ -56,8 +64,22 @@ export function PropertyLocationMap({
   ];
 
   return (
-    <div ref={containerRef} className="pt-2">
-      {isVisible ? (
+    <div ref={containerRef} className="pt-2 space-y-2">
+      {!isVisible ? (
+        <Skeleton className="w-full h-[220px] rounded-xl" />
+      ) : useGoogleEmbedFallback && googleEmbedUrl ? (
+        <div className="w-full h-[220px] rounded-xl overflow-hidden border border-border bg-surface">
+          <iframe
+            src={googleEmbedUrl}
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            title={`Map location preview for ${title} in ${localityName}`}
+          />
+        </div>
+      ) : (
         <DynamicLeafletMap
           markers={markers}
           activeTabSlug={localitySlug}
@@ -66,8 +88,11 @@ export function PropertyLocationMap({
           heightClassName="h-[220px]"
           ariaLabel={`Map location preview for ${title} in ${localityName}`}
         />
-      ) : (
-        <Skeleton className="w-full h-[220px] rounded-xl" />
+      )}
+      {isApproximate && (
+        <p className="text-[11px] text-muted">
+          Showing approximate {localityName} area. Open Google Maps above for exact site directions.
+        </p>
       )}
     </div>
   );

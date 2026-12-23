@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { getOptionalPublicClient } from '@/utils/supabase/public';
 import { formatIndianPrice } from '@/lib/validations/property';
+import { hasValidMapCoordinates } from '@/lib/utils/google-maps';
 import {
   resolveEffectiveMedia,
   type EffectivePropertyMedia,
@@ -57,6 +58,8 @@ export interface PublicProjectDetail {
   google_maps_link: string | null;
   map_lat: number | null;
   map_lng: number | null;
+  locality_lat: number | null;
+  locality_lng: number | null;
   price_min: number | null;
   price_max: number | null;
   effective_media: EffectivePropertyMedia;
@@ -95,7 +98,7 @@ const fetchPublishedProjectBySlugCached = cache(
     .select(`
       *,
       developers ( id, name, logo_url ),
-      localities ( id, name, slug, region )
+      localities ( id, name, slug, region, center_lat, center_lng )
     `)
     .eq('slug', cleanSlug)
     .eq('is_published', true)
@@ -230,8 +233,10 @@ const fetchPublishedProjectBySlugCached = cache(
     pincode: project.pincode ?? null,
     full_address: project.full_address ?? null,
     google_maps_link: project.google_maps_link ?? null,
-    map_lat: project.map_lat !== null && project.map_lat !== undefined ? Number(project.map_lat) : null,
-    map_lng: project.map_lng !== null && project.map_lng !== undefined ? Number(project.map_lng) : null,
+    map_lat: hasValidMapCoordinates(project.map_lat, project.map_lng) ? Number(project.map_lat) : null,
+    map_lng: hasValidMapCoordinates(project.map_lat, project.map_lng) ? Number(project.map_lng) : null,
+    locality_lat: hasValidMapCoordinates(loc?.center_lat, loc?.center_lng) ? Number(loc.center_lat) : null,
+    locality_lng: hasValidMapCoordinates(loc?.center_lat, loc?.center_lng) ? Number(loc.center_lng) : null,
     price_min: computedMin,
     price_max: computedMax,
     effective_media: projectEffectiveMedia,

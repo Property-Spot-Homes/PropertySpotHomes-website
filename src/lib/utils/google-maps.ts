@@ -24,6 +24,24 @@ function roundCoord(value: number): number {
 }
 
 /**
+ * Checks if lat/lng form a real non-zero geographic coordinate pair.
+ * Rejects null/undefined/NaN, out-of-range coordinates, and "Null Island" (0, 0) placeholders.
+ */
+export function hasValidMapCoordinates(
+  lat: number | string | null | undefined,
+  lng: number | string | null | undefined
+): boolean {
+  if (lat === null || lat === undefined || lng === null || lng === undefined) return false;
+  if (typeof lat === 'string' && lat.trim() === '') return false;
+  if (typeof lng === 'string' && lng.trim() === '') return false;
+  const numLat = Number(lat);
+  const numLng = Number(lng);
+  if (!isValidCoordinatePair(numLat, numLng)) return false;
+  if (Math.abs(numLat) < 0.0001 && Math.abs(numLng) < 0.0001) return false;
+  return true;
+}
+
+/**
  * Checks if a parsed URL targets an allowed Google Maps short-link domain.
  */
 export function isShortGoogleMapsUrl(rawUrl: string): boolean {
@@ -182,7 +200,17 @@ export function parseGoogleMapsCoordinates(
     }
   }
 
-  // 2. Viewport pattern: @LAT,LNG
+  // 2. Directions destination marker pattern: !1dLNG!2dLAT
+  const dirDestMatch = fullString.match(/!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)/);
+  if (dirDestMatch) {
+    const lng = Number(dirDestMatch[1]);
+    const lat = Number(dirDestMatch[2]);
+    if (isValidCoordinatePair(lat, lng)) {
+      return { lat: roundCoord(lat), lng: roundCoord(lng) };
+    }
+  }
+
+  // 3. Viewport pattern: @LAT,LNG
   const atMatch = fullString.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
   if (atMatch) {
     const lat = Number(atMatch[1]);
@@ -218,11 +246,27 @@ export function buildGoogleMapsDirectionsUrl(
   lat: number | null | undefined,
   lng: number | null | undefined
 ): string | null {
-  if (lat == null || lng == null) return null;
+  if (!hasValidMapCoordinates(lat, lng)) return null;
   const numLat = Number(lat);
   const numLng = Number(lng);
-  if (!isValidCoordinatePair(numLat, numLng)) return null;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
     `${numLat},${numLng}`
   )}`;
+}
+
+/**
+ * Builds a keyless Google Maps pin embed URL for valid coordinates.
+ */
+export function buildGoogleMapsEmbedUrl(
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+  zoom = 16
+): string | null {
+  if (!hasValidMapCoordinates(lat, lng)) return null;
+  const numLat = Number(lat);
+  const numLng = Number(lng);
+  const safeZoom = Math.min(20, Math.max(10, Math.round(zoom)));
+  return `https://maps.google.com/maps?q=${encodeURIComponent(
+    `${numLat},${numLng}`
+  )}&z=${safeZoom}&output=embed`;
 }
