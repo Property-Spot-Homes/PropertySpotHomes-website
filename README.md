@@ -129,10 +129,17 @@ The Property Rates Heatmap uses Leaflet and reads basemap settings from `NEXT_PU
 | `npm run lint` | Run ESLint via `next lint` |
 | `npm test` | Run unit & integration tests with Node's native test runner (`node --test`) |
 | `npm run preview` | Build OpenNext Cloudflare bundle and preview locally with Wrangler |
+| `npm run cf:build` | Build OpenNext Cloudflare output (`.open-next/`) without deploying |
+| `npm run cf:deploy` | Deploy an already-built `.open-next/` bundle to Cloudflare Workers |
 | `npm run deploy` | Build and deploy Worker to Cloudflare (`opennextjs-cloudflare deploy`) |
 | `npm run cf-typegen` | Generate `cloudflare-env.d.ts` from `wrangler.jsonc` |
 
 ## Cloudflare Workers Deployment
+
+- **Workers Builds (Git CI) settings**: In Cloudflare Dashboard (`Workers & Pages -> Settings -> Build`), set:
+  - **Build command**: `npm run cf:build` (must run `opennextjs-cloudflare build`, not just `next build`)
+  - **Deploy command**: `npm run cf:deploy` (or keep `npx wrangler deploy`, which automatically delegates to `opennextjs-cloudflare deploy` once `.open-next/` exists)
+  - Alternatively, leave **Build command** empty and set **Deploy command** to `npm run deploy`.
 
 - **Entrypoint**: [custom-worker.ts](./custom-worker.ts) forwards HTTP requests to `.open-next/worker.js` and exposes the scheduled cron handler (`0 3 * * 1`) for weekly price snapshot updates at `/api/cron/price-snapshots`.
 - **Bindings**: [wrangler.jsonc](./wrangler.jsonc) defines the `NEXT_INC_CACHE_R2_BUCKET` R2 binding, `DOQueueHandler` / `DOShardedTagCache` Durable Objects, `ASSETS`, and `IMAGES`.

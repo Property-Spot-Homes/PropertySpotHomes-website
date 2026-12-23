@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "node --test src/lib/utils/price-stats.test.ts src/lib/utils/format-indian.test.ts src/lib/utils/insights-ranking.test.ts src/lib/utils/price-guide-stats.test.ts src/lib/utils/insights-visibility.test.ts src/lib/utils/heatmap-stats.test.ts src/lib/utils/locality-helpers.test.ts src/lib/utils/google-maps.test.ts src/lib/utils/insights-config.test.ts src/lib/utils/insights-csv.test.ts src/lib/validations/insights-admin.test.ts src/lib/utils/property-gallery.test.ts src/lib/utils/video-link.test.ts src/lib/utils/effective-media.test.ts src/lib/utils/media-assets-helpers.test.ts src/lib/validations/project-wizard.test.ts src/lib/upload/client-upload.test.ts src/lib/utils/project-wizard-helpers.test.ts src/lib/utils/grouped-listing-helpers.test.ts src/lib/utils/property-types.test.ts src/lib/utils/emi.test.ts src/lib/utils/faq-categories.test.ts src/lib/utils/hero-stats.test.ts src/lib/utils/registration-prompt.test.ts src/lib/seo/metadata.test.ts src/lib/data/careers.test.ts src/lib/utils/cron-auth.test.ts src/lib/utils/auth-redirect.test.ts src/lib/types/cms-pages.test.ts src/lib/data/growth.test.ts src/lib/data/directors.test.ts src/lib/utils/sanitize-html.test.ts src/lib/chat/chat-engine.test.ts --passWithNoTests",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare deploy",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
