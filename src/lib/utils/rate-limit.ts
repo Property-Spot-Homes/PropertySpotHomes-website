@@ -1,8 +1,3 @@
-const REDIS_REST_URL =
-  process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const REDIS_REST_TOKEN =
-  process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
-
 const inMemoryStore = new Map<string, { count: number; resetAt: number }>();
 
 function checkInMemoryRateLimit(key: string, limit: number, windowMs: number): boolean {
@@ -40,13 +35,18 @@ export async function checkSharedRateLimit(
   const cleanId = identifier.trim() || 'anonymous';
   const key = `ratelimit:${namespace}:${cleanId}`;
 
-  if (REDIS_REST_URL && REDIS_REST_TOKEN) {
+  const redisUrl =
+    process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+  const redisToken =
+    process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+
+  if (redisUrl && redisToken) {
     try {
       const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
-      const res = await fetch(`${REDIS_REST_URL.replace(/\/$/, '')}/pipeline`, {
+      const res = await fetch(`${redisUrl.replace(/\/$/, '')}/pipeline`, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${REDIS_REST_TOKEN}`,
+          Authorization: `Bearer ${redisToken}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify([

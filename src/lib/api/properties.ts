@@ -25,7 +25,7 @@ import { expandCategoryFilterValues, normalizePropertyCategory } from '@/lib/uti
 import { deleteUnreferencedMediaAssets, safeDeleteR2ByKeyOrUrl } from './media-assets';
 import { revalidatePath, unstable_cache } from 'next/cache';
 import { cache } from 'react';
-import { R2_PUBLIC_URL } from '@/lib/storage/r2';
+import { getR2PublicUrl } from '@/lib/storage/r2';
 import { extractFileKey } from '@/lib/upload/client-upload';
 
 export interface PropertyFilterParams {
@@ -1356,9 +1356,10 @@ export async function deleteProperty(id: string) {
   }
 
   // Reference-counted cleanup for legacy property_media R2 URLs
-  if (legacyRows && legacyRows.length > 0 && R2_PUBLIC_URL) {
+  const r2PublicUrl = getR2PublicUrl();
+  if (legacyRows && legacyRows.length > 0 && r2PublicUrl) {
     for (const row of legacyRows) {
-      const fileKey = extractFileKey(row.url, R2_PUBLIC_URL);
+      const fileKey = extractFileKey(row.url, r2PublicUrl);
       if (!row.url.includes('unsplash.com') && fileKey !== row.url) {
         try {
           await safeDeleteR2ByKeyOrUrl({ fileKey });

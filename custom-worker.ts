@@ -5,8 +5,13 @@ export default {
   fetch: handler.fetch,
 
   async scheduled(_event: unknown, env: Record<string, string>, ctx: unknown) {
+    const cronSecret = env.CRON_SECRET?.trim();
+    if (!cronSecret) {
+      console.error("CRON_SECRET is not set; skipping price-snapshots cron");
+      return;
+    }
     const req = new Request("https://propertyspothomes.com/api/cron/price-snapshots", {
-      headers: { authorization: `Bearer ${env.CRON_SECRET}` },
+      headers: { authorization: `Bearer ${cronSecret}` },
     });
     const res = await handler.fetch(req, env, ctx);
     if (!res.ok) {

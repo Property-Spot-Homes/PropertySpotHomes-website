@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { r2Client, R2_BUCKET, R2_PUBLIC_URL } from '@/lib/storage/r2';
+import { getR2Client, getR2Bucket, getR2PublicUrl } from '@/lib/storage/r2';
 import { createClient } from '@/utils/supabase/server';
 import { createAdminClient } from '@/utils/supabase/admin';
 import {
@@ -182,13 +182,16 @@ export async function POST(req: NextRequest) {
     }
 
     // 7. Generate presigned PUT URL(s) (15-minute expiry)
+    const r2Client = getR2Client();
+    const r2Bucket = getR2Bucket();
+    const r2PublicUrl = getR2PublicUrl();
     const command = new PutObjectCommand({
-      Bucket: R2_BUCKET,
+      Bucket: r2Bucket,
       Key: fileKey,
       ContentType: contentType,
     });
     const uploadUrl = await getSignedUrl(r2Client, command, { expiresIn: 900 });
-    const publicUrl = `${R2_PUBLIC_URL}/${fileKey}`;
+    const publicUrl = `${r2PublicUrl}/${fileKey}`;
 
     let thumbnailKey: string | null = null;
     let thumbnailUploadUrl: string | null = null;
@@ -197,12 +200,12 @@ export async function POST(req: NextRequest) {
     if (includeThumbnail && serverKind === 'image') {
       thumbnailKey = deriveThumbnailKey(fileKey);
       const thumbCommand = new PutObjectCommand({
-        Bucket: R2_BUCKET,
+        Bucket: r2Bucket,
         Key: thumbnailKey,
         ContentType: 'image/webp',
       });
       thumbnailUploadUrl = await getSignedUrl(r2Client, thumbCommand, { expiresIn: 900 });
-      thumbnailPublicUrl = `${R2_PUBLIC_URL}/${thumbnailKey}`;
+      thumbnailPublicUrl = `${r2PublicUrl}/${thumbnailKey}`;
     }
 
     return NextResponse.json({

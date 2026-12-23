@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { checkSharedRateLimit } from '@/lib/utils/rate-limit';
-import { r2Client, R2_BUCKET, R2_PUBLIC_URL } from '@/lib/storage/r2';
+import { getR2Client, getR2Bucket, getR2PublicUrl } from '@/lib/storage/r2';
 import {
   detectResumeFileType,
   MAX_RESUME_BYTES,
@@ -109,9 +109,10 @@ export async function POST(req: NextRequest) {
           : 'general';
       const key = `resumes/${safeFolder}/${Date.now()}-${crypto.randomUUID()}.${detected.ext}`;
 
-      await r2Client.send(
+      const r2PublicUrl = getR2PublicUrl();
+      await getR2Client().send(
         new PutObjectCommand({
-          Bucket: R2_BUCKET,
+          Bucket: getR2Bucket(),
           Key: key,
           Body: buffer,
           ContentType: detected.mime,
@@ -119,7 +120,7 @@ export async function POST(req: NextRequest) {
         })
       );
 
-      const base = R2_PUBLIC_URL.endsWith('/') ? R2_PUBLIC_URL.slice(0, -1) : R2_PUBLIC_URL;
+      const base = r2PublicUrl.endsWith('/') ? r2PublicUrl.slice(0, -1) : r2PublicUrl;
       uploadedKey = key;
       uploadedPublicUrl = base ? `${base}/${key}` : `/${key}`;
       resumeFilename = sanitizeResumeFilename(resumeFile.name, detected.ext);

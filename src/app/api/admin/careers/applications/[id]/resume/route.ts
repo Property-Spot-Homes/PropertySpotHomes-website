@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { createClient } from '@/utils/supabase/server';
 import { createAdminClient } from '@/utils/supabase/admin';
-import { r2Client, R2_BUCKET } from '@/lib/storage/r2';
+import { getR2Client, getR2Bucket } from '@/lib/storage/r2';
 
 export async function GET(
   _req: NextRequest,
@@ -42,9 +42,9 @@ export async function GET(
     }
 
     if (appRow.resume_file_key) {
-      const obj = await r2Client.send(
+      const obj = await getR2Client().send(
         new GetObjectCommand({
-          Bucket: R2_BUCKET,
+          Bucket: getR2Bucket(),
           Key: appRow.resume_file_key,
         })
       );

@@ -3,7 +3,7 @@
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { z } from 'zod';
 import { getAuthenticatedAdminClient } from './admin-auth-guard';
-import { r2Client, R2_BUCKET, R2_PUBLIC_URL } from '@/lib/storage/r2';
+import { getR2Client, getR2Bucket, getR2PublicUrl } from '@/lib/storage/r2';
 import { extractFileKey } from '@/lib/upload/client-upload';
 import { pgUuidSchema } from '@/lib/validations/uuid';
 import {
@@ -44,14 +44,15 @@ const registerAssetSchema = z.object({
 export type RegisterMediaAssetInput = z.infer<typeof registerAssetSchema>;
 
 async function deleteKeyFromR2(r2Key?: string | null): Promise<void> {
-  if (!r2Key || !R2_BUCKET) return;
+  const r2Bucket = getR2Bucket();
+  if (!r2Key || !r2Bucket) return;
   const cleanKey = r2Key.trim();
   if (!cleanKey || cleanKey.startsWith('http://') || cleanKey.startsWith('https://')) {
     return;
   }
-  await r2Client.send(
+  await getR2Client().send(
     new DeleteObjectCommand({
-      Bucket: R2_BUCKET,
+      Bucket: r2Bucket,
       Key: cleanKey,
     })
   );
@@ -140,7 +141,8 @@ export async function registerMediaAsset(
   }
 
   // Prevent arbitrary external URLs from spoofing R2 keys if R2_PUBLIC_URL is configured
-  if (R2_PUBLIC_URL && !input.publicUrl.startsWith(R2_PUBLIC_URL)) {
+  const r2PublicUrl = getR2PublicUrl();
+  if (r2PublicUrl && !input.publicUrl.startsWith(r2PublicUrl)) {
     return { success: false, error: 'Asset URL must reside on the configured R2 bucket.' };
   }
 
@@ -336,7 +338,8 @@ export async function safeDeleteR2ByKeyOrUrl(params: {
     };
   }
 
-  const normalizedKey = R2_PUBLIC_URL ? extractFileKey(cleanKey, R2_PUBLIC_URL) : cleanKey;
+  const r2PublicUrl = getR2PublicUrl();
+  const normalizedKey = r2PublicUrl ? extractFileKey(cleanKey, r2PublicUrl) : cleanKey;
 
   // Check if tracked in `media_assets` (match by public_url if URL, or r2_key / thumbnail_r2_key)
   let trackedAsset: { id: string } | null = null;
@@ -385,8 +388,8 @@ export async function safeDeleteR2ByKeyOrUrl(params: {
   }
 
   // Legacy untracked file: verify no legacy table still points to its public URL
-  if (R2_PUBLIC_URL) {
-    const base = R2_PUBLIC_URL.endsWith('/') ? R2_PUBLIC_URL : `${R2_PUBLIC_URL}/`;
+  if (r2PublicUrl) {
+    const base = r2PublicUrl.endsWith('/') ? r2PublicUrl : `${r2PublicUrl}/`;
     const publicUrl = `${base}${normalizedKey}`;
 
     const [{ count: pmCount }, { count: propCoverCount }, { count: propImgCount }] =

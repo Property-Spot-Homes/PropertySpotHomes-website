@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { createClient } from '@/utils/supabase/server';
-import { r2Client, R2_BUCKET, R2_PUBLIC_URL } from '@/lib/storage/r2';
+import { getR2Client, getR2Bucket, getR2PublicUrl } from '@/lib/storage/r2';
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MIME_TO_EXT: Record<string, string> = {
@@ -47,9 +47,12 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer());
     const key = `avatars/${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
-    await r2Client.send(
+    const r2Bucket = getR2Bucket();
+    const r2PublicUrl = getR2PublicUrl();
+
+    await getR2Client().send(
       new PutObjectCommand({
-        Bucket: R2_BUCKET,
+        Bucket: r2Bucket,
         Key: key,
         Body: buffer,
         ContentType: file.type,
@@ -57,7 +60,7 @@ export async function POST(req: NextRequest) {
       })
     );
 
-    const base = R2_PUBLIC_URL.endsWith('/') ? R2_PUBLIC_URL.slice(0, -1) : R2_PUBLIC_URL;
+    const base = r2PublicUrl.endsWith('/') ? r2PublicUrl.slice(0, -1) : r2PublicUrl;
     const publicUrl = base ? `${base}/${key}` : `/${key}`;
 
     return NextResponse.json({
@@ -88,14 +91,15 @@ export async function DELETE(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}));
     const rawUrl = typeof body?.avatarUrl === 'string' ? body.avatarUrl.trim() : '';
-    const base = R2_PUBLIC_URL.endsWith('/') ? R2_PUBLIC_URL : `${R2_PUBLIC_URL}/`;
+    const r2PublicUrl = getR2PublicUrl();
+    const base = r2PublicUrl.endsWith('/') ? r2PublicUrl : `${r2PublicUrl}/`;
 
-    if (rawUrl && R2_PUBLIC_URL && rawUrl.startsWith(base)) {
+    if (rawUrl && r2PublicUrl && rawUrl.startsWith(base)) {
       const key = rawUrl.slice(base.length);
       // Only allow deleting objects scoped to the caller's own avatar folder
       if (key.startsWith(`avatars/${user.id}/`)) {
-        await r2Client
-          .send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }))
+        await getR2Client()
+          .send(new DeleteObjectCommand({ Bucket: getR2Bucket(), Key: key }))
           .catch(() => {});
       }
     }
