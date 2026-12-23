@@ -142,14 +142,14 @@ export function ProjectDetailClient({
         </nav>
 
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="space-y-2.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="available">{statusLabel}</Badge>
               {project.rera_no && (
                 <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  {isMember ? `MahaRERA: ${project.rera_no}` : 'MahaRERA Verified (Sign in to view ID)'}
+                  {isMember ? `MahaRERA: ${project.rera_no}` : 'MahaRERA Verified'}
                 </Badge>
               )}
               {isMember && project.developer_name && (
@@ -174,24 +174,25 @@ export function ProjectDetailClient({
             </div>
           </div>
 
-          <ProtectedPropertyContent compact>
+          {isMember && (
             <div className="bg-white rounded-2xl border border-border px-5 py-4 shadow-sm shrink-0">
               <p className="text-[11px] uppercase tracking-wider text-muted font-semibold">
                 Price Range
               </p>
               <p className="text-2xl sm:text-3xl font-extrabold font-heading text-brand-orange">
-                {isMember ? formatIndianPriceRange(project.price_min, project.price_max) : '₹ •• Lakhs'}
+                {formatIndianPriceRange(project.price_min, project.price_max)}
               </p>
               {configOptions.length > 0 && (
                 <p className="text-xs text-muted mt-0.5">{configOptions.join(' · ')}</p>
               )}
             </div>
-          </ProtectedPropertyContent>
+          )}
         </div>
 
-        {/* Category Tabs + Gallery (Members Only) */}
-        <ProtectedPropertyContent compact lockLabel="Login / Register to View Photos">
-          <div className="space-y-3">
+        {/* Unified Members-Only Gate: Photo Gallery + Configurations + Full Details */}
+        <ProtectedPropertyContent lockTitle={`Unlock ${project.name} Details`}>
+          <div className="space-y-8">
+            <div className="space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
               {GALLERY_TABS.map((tab) => {
                 const count =
@@ -221,12 +222,10 @@ export function ProjectDetailClient({
               coverImage={activeGallery.cover}
               images={activeGallery.images}
             />
-          </div>
-        </ProtectedPropertyContent>
+            </div>
 
-        {/* Main 2-Column Layout */}
-        <ProtectedPropertyContent>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Main 2-Column Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 space-y-8">
             {/* Configurations Tabs & Table */}
             <div className="bg-white rounded-2xl border border-border shadow-sm p-6 space-y-5">
@@ -543,7 +542,8 @@ export function ProjectDetailClient({
               configurationOptions={configOptions}
             />
           </div>
-        </div>
+            </div>
+          </div>
         </ProtectedPropertyContent>
       </div>
     </div>

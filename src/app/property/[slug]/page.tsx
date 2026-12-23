@@ -4,7 +4,7 @@ import { getPropertyBySlug, getRelatedProperties, getProperties } from '@/lib/ap
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LeadContactForm } from '@/components/property/LeadContactForm';
-import { SavePropertyButton } from '@/components/property/SavePropertyButton';
+import { PropertyHeaderPriceCard } from '@/components/property/PropertyHeaderPriceCard';
 import { PropertyEMICalculator } from '@/components/property/PropertyEMICalculator';
 import { PropertyCard } from '@/components/home/PropertyCard';
 import { ProtectedPropertyContent } from '@/components/property/ProtectedPropertyContent';
@@ -282,35 +282,25 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
             )}
           </div>
 
-          {/* Price Header Block */}
-          <ProtectedPropertyContent compact>
-            <div className="bg-white p-4 rounded-xl border border-border shadow-sm flex flex-col md:items-end justify-center shrink-0 gap-3">
-              <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">
-                Expected Price
-              </span>
-              <div className="text-3xl font-extrabold font-heading text-brand-orange">
-                {property.price_display}
-              </div>
-              <div className="text-[11px] text-muted">
-                ₹ {Math.round(property.price / property.carpet_area_sqft).toLocaleString('en-IN')} / sq.ft carpet
-              </div>
-              <SavePropertyButton propertyId={property.id} />
-            </div>
-          </ProtectedPropertyContent>
+          {/* Price Header Block (Members Only) */}
+          <PropertyHeaderPriceCard
+            propertyId={property.id}
+            priceDisplay={property.price_display}
+            price={property.price}
+            carpetAreaSqft={property.carpet_area_sqft}
+          />
         </div>
 
-        {/* Hero Image Gallery (Members Only) */}
-        <ProtectedPropertyContent compact lockLabel="Login / Register to View Photos">
-          <PropertyImageGallery
-            title={property.title}
-            coverImage={property.cover_image}
-            images={property.images}
-          />
-        </ProtectedPropertyContent>
+        {/* Unified Members-Only Gate: Photo Gallery + Specs, Amenities, Map & Lead Form */}
+        <ProtectedPropertyContent lockTitle="Unlock Full Property Details">
+          <div className="space-y-8">
+            <PropertyImageGallery
+              title={property.title}
+              coverImage={property.cover_image}
+              images={property.images}
+            />
 
-        {/* 2-Column Main Section: Details vs Sticky Lead Form */}
-        <ProtectedPropertyContent>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Details, Specs, Amenities, Description */}
             <div className="lg:col-span-8 space-y-8">
               {/* Video Walkthrough (Instagram, YouTube, Facebook, Vimeo, or HTTPS link) */}
@@ -575,6 +565,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 </div>
               </div>
             </div>
+          </div>
           </div>
         </ProtectedPropertyContent>
 

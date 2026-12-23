@@ -168,18 +168,10 @@ export function PropertyCard({
                 {property.price_display}
               </p>
             ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  router.push(`?auth=login&redirect=${encodeURIComponent(targetHref)}`, { scroll: false });
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/10 border border-brand-orange/30 px-2.5 py-1 text-xs font-bold text-brand-orange hover:bg-brand-orange hover:text-white transition-colors"
-              >
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/10 border border-brand-orange/25 px-2.5 py-0.5 text-[11px] font-bold text-brand-orange">
                 <Lock className="h-3 w-3 shrink-0" />
-                <span>Login to View Price</span>
-              </button>
+                <span>Price Locked</span>
+              </span>
             )}
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-orange/10 text-brand-orange">
               {property.configuration_label || property.configuration}

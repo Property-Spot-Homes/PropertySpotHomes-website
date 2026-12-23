@@ -55,7 +55,7 @@ export default function HomepageManagement() {
   // Hero state (global_settings)
   const [hero, setHero] = useState({
     title: 'Find Your Dream Property',
-    subtitle: 'Explore verified residential and commercial properties across Palghar, Vasai-Virar, and Mumbai Western Suburbs.',
+    subtitle: '',
     imageUrl: '/mumbai-bridge.jpg',
     statProperties: AUTO_HERO_PROPERTY_STAT,
     statLocalities: '23+',
@@ -134,10 +134,15 @@ export default function HomepageManagement() {
 
         if (globalSettings && Object.keys(globalSettings).length > 0) {
           const isAutoProp = isAutoHeroPropertyStat(globalSettings.hero_stat_properties);
+          const rawSub = (globalSettings.hero_subtitle || '').trim();
+          const cleanedSub =
+            /^explore verified residential and commercial properties across palghar,\s*vasai-virar,\s*and mumbai western suburbs\.?$/i.test(rawSub)
+              ? ''
+              : rawSub;
           setStatPropertiesAuto(isAutoProp);
           setHero((prev) => ({
             title: globalSettings.hero_title || prev.title,
-            subtitle: globalSettings.hero_subtitle || prev.subtitle,
+            subtitle: cleanedSub,
             imageUrl: globalSettings.hero_image_url || prev.imageUrl,
             statProperties: isAutoProp
               ? AUTO_HERO_PROPERTY_STAT
@@ -485,12 +490,11 @@ export default function HomepageManagement() {
               required
             />
             <Textarea
-              label="Subheadline"
+              label="Subheadline (Optional)"
               value={hero.subtitle}
               onChange={(e) => setHero({ ...hero, subtitle: e.target.value })}
-              placeholder="Explore verified flats, apartments, and row houses..."
+              placeholder="Optional short tagline below the headline..."
               rows={2}
-              required
             />
 
             {/* Hero Background Image R2 Uploader */}
