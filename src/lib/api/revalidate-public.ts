@@ -21,7 +21,6 @@ export function revalidatePublicAndInsightsPaths(options: RevalidatePublicOption
     revalidatePath('/price-insights');
     revalidatePath('/price-insights/[locality]', 'page');
     revalidatePath('/[slug]', 'page');
-    revalidatePath('/properties-in-[slug]', 'page');
     revalidatePath('/sitemap.xml');
 
     for (const slug of options.localitySlugs ?? []) {

@@ -111,7 +111,6 @@ export async function saveLocalitySeoTemplates(
   revalidateTag('global-settings');
   revalidateTag('cms-pages');
   revalidatePath('/localities');
-  revalidatePath('/properties-in-[slug]', 'page');
   revalidatePath('/[slug]', 'page');
   revalidatePath('/admin/pages/locality-seo');
   return { success: true };

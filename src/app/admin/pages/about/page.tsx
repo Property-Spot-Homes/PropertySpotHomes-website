@@ -265,6 +265,7 @@ export default function AboutPageManagement() {
                 </label>
                 <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-border bg-surface">
                   <div className="w-full sm:w-48 h-28 rounded-lg overflow-hidden bg-black/10 shrink-0 border border-border relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={formData.hero.bannerImage || '/banner.png'}
                       alt="Hero banner preview"
@@ -347,6 +348,7 @@ export default function AboutPageManagement() {
                 </label>
                 <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-border bg-surface">
                   <div className="w-full sm:w-48 h-32 rounded-lg overflow-hidden bg-black/10 shrink-0 border border-border relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={formData.intro.image}
                       alt="Who we are preview"
@@ -624,6 +626,7 @@ export default function AboutPageManagement() {
                   {/* Image uploader */}
                   <div className="p-4 rounded-xl border border-border bg-surface flex flex-col sm:flex-row items-center gap-4">
                     <div className="w-full sm:w-44 h-24 rounded-lg overflow-hidden bg-black/10 shrink-0 border border-border">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={seg.image} alt={seg.title} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 w-full space-y-2">
@@ -1025,6 +1028,7 @@ export default function AboutPageManagement() {
                 <div className="space-y-4">
                   {/* Photo Preview & Uploader */}
                   <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-gray-200 border border-border group">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 text-center">
                       <label className="cursor-pointer bg-white text-ink text-xs font-bold py-2 px-3 rounded-lg shadow hover:bg-brand-orange hover:text-white transition-colors">
@@ -1164,6 +1168,7 @@ export default function AboutPageManagement() {
             {formData.gallery.images.map((img, idx) => (
               <div key={img.id || idx} className="p-3 rounded-xl border border-border bg-surface flex flex-col justify-between space-y-3">
                 <div className="aspect-[4/3] rounded-lg overflow-hidden bg-black/10 border border-border relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={img.src} alt={img.alt} className="w-full h-full object-cover" />
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold">
                     #{idx + 1}
