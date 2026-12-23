@@ -67,9 +67,10 @@ export async function HeroSection({ settings }: HeroSectionProps = {}) {
 
   const { leading, accent, trailing } = splitHeroHeading(heroTitle);
   const isKnownOptimizedHost = isConfiguredNextImageSrc(heroImageUrl);
+  const isCompactSingleLineTitle = heroTitle.length <= 28;
 
   return (
-    <section className="relative overflow-hidden pt-8 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
+    <section className="relative overflow-hidden pt-4 pb-12 sm:pt-10 sm:pb-20 lg:pt-14 lg:pb-24">
       {/* Background Image & Layered Atmospheric Scrim */}
       <div className="absolute inset-0 -z-20 h-full w-full">
         <Image
@@ -88,14 +89,24 @@ export async function HeroSection({ settings }: HeroSectionProps = {}) {
       <div className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[680px] -translate-x-1/2 rounded-full bg-gradient-brand opacity-25 blur-3xl" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-        {/* Top Tagline Pill */}
-        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3.5 py-1.5 shadow-sm border border-white/20 text-[11px] sm:text-xs font-semibold tracking-wide text-white mb-4 sm:mb-6 animate-fade-in">
-          <Sparkles className="h-3.5 w-3.5 text-brand-orange shrink-0" />
-          <span>The Brand Never Change · India</span>
+        {/* Top Bar: Brand Tagline + Top-Right Phone Pill */}
+        <div className="flex items-center justify-between gap-2 mb-5 sm:mb-8">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white/10 backdrop-blur-md px-3 sm:px-3.5 py-1.5 shadow-sm border border-white/20 text-[10px] sm:text-xs font-semibold tracking-wide text-white animate-fade-in min-w-0 truncate">
+            <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-brand-orange shrink-0" />
+            <span className="truncate">The Brand Never Change · India</span>
+          </div>
+
+          <HeroCallLink phone={contactPhone} />
         </div>
 
         {/* Hero Title */}
-        <h1 className="text-[2rem] leading-[1.16] sm:text-5xl lg:text-6xl font-extrabold font-heading text-white tracking-tight max-w-4xl mx-auto sm:leading-[1.18]">
+        <h1
+          className={`${
+            isCompactSingleLineTitle
+              ? 'text-[clamp(1.2rem,5.7vw,1.95rem)] whitespace-nowrap sm:whitespace-normal'
+              : 'text-[1.75rem] leading-[1.18]'
+          } sm:text-5xl lg:text-6xl font-extrabold font-heading text-white tracking-tight max-w-4xl mx-auto sm:leading-[1.18]`}
+        >
           {leading}
           {accent && (
             <>
@@ -118,8 +129,6 @@ export async function HeroSection({ settings }: HeroSectionProps = {}) {
             {heroSubtitle}
           </p>
         )}
-
-        <HeroCallLink phone={contactPhone} />
 
         <HeroSearchBox />
 

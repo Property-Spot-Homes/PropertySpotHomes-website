@@ -20,15 +20,15 @@ export async function LocalityGrid({ localities }: LocalityGridProps = {}) {
   }
 
   return (
-    <section className="py-16 bg-surface border-b border-border">
+    <section className="py-10 sm:py-16 bg-surface border-b border-border">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-brand-purple block mb-1">
               Hyperlocal Discovery
             </span>
-            <h2 className="text-3xl font-bold font-heading text-ink">
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading text-ink">
               Explore Popular Localities
             </h2>
           </div>
@@ -42,12 +42,12 @@ export async function LocalityGrid({ localities }: LocalityGridProps = {}) {
         </div>
 
         {/* Locality Grid */}
-        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 sm:gap-6 pb-8 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 sm:gap-6 pb-4 sm:pb-8 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {topLocalities.map((loc) => (
             <Link
               key={loc.id}
               href={`/properties-in-${loc.slug}`}
-              className="w-[70vw] sm:w-[240px] lg:w-[280px] flex-shrink-0 snap-start group relative h-48 rounded-xl overflow-hidden shadow-card border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="w-[66vw] sm:w-[240px] lg:w-[280px] flex-shrink-0 snap-start group relative h-44 sm:h-48 rounded-xl overflow-hidden shadow-card border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               {/* Cover Image */}
               <Image

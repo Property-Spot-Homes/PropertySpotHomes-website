@@ -13,9 +13,9 @@ import {
   normalizePropertyCategory,
   PROPERTY_CATEGORY_OPTIONS,
 } from '@/lib/utils/property-types';
-import { 
-  Filter, X, SlidersHorizontal, ArrowUpDown, Sparkles, Building2, 
-  ChevronLeft, ChevronRight, Bookmark 
+import {
+  Filter, X, SlidersHorizontal, ArrowUpDown, Sparkles, Building2,
+  ChevronLeft, ChevronRight, Bookmark
 } from 'lucide-react';
 
 interface ListingPageTemplateProps {
@@ -68,7 +68,7 @@ function ListingPageContent({
   const paramListingType = (searchParams.get('type') as ListingType) || initialListingType || '';
   const paramQuery = searchParams.get('q') || '';
   const paramConfig = searchParams.get('config') || initialConfig || '';
-  
+
   // Normalize category/propertyType aliases
   const rawPropertyType = searchParams.get('propertyType') || searchParams.get('category') || '';
   const normalizedPropertyType = React.useMemo(() => {
@@ -108,7 +108,7 @@ function ListingPageContent({
   // Helper to push updated search parameters to the URL
   const updateFilters = (updates: Record<string, string | number | null | undefined>) => {
     const params = new URLSearchParams(searchParams.toString());
-    
+
     // Always reset to page 1 on filter change unless specifically changing page
     if (!('page' in updates)) {
       params.delete('page');
@@ -217,41 +217,41 @@ function ListingPageContent({
   };
 
   return (
-    <div className="relative bg-surface min-h-screen py-8 lg:py-12" aria-busy={isNavigationPending}>
+    <div className="relative bg-surface min-h-screen py-5 sm:py-8 lg:py-12" aria-busy={isNavigationPending}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header Breadcrumb & Title */}
-        <div className="mb-8">
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-orange mb-2">
+        <div className="mb-5 sm:mb-8">
+          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-brand-orange mb-1.5 sm:mb-2">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Curated Properties · Western Suburbs Corridor</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold font-heading text-ink tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold font-heading text-ink tracking-tight">
             {title}
           </h1>
-          <p className="mt-2 text-sm sm:text-base text-body max-w-3xl">
+          <p className="mt-1.5 sm:mt-2 text-xs sm:text-base text-body max-w-3xl">
             {subtitle ||
               'Browse verified apartments, flats, and commercial spaces with transparent details across Naigaon, Vasai, Virar, and Andheri corridor.'}
           </p>
         </div>
 
         {/* Filter Bar Controls & Results Counter */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-border shadow-sm">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-ink">
+        <div className="mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-border shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-semibold text-ink">
               Showing <span className="text-brand-orange">{initialProperties.length}</span> of{' '}
               <span className="text-brand-orange">{totalProperties}</span> Properties
             </span>
             {hasActiveFilters && (
               <button
                 onClick={clearAllFilters}
-                className="text-xs font-medium text-brand-rose hover:underline ml-2"
+                className="text-xs font-medium text-brand-rose hover:underline"
               >
-                Clear all filters
+                Clear filters
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
             {/* Save Search Button */}
             {hasActiveFilters && (
               <Button
@@ -259,7 +259,7 @@ function ListingPageContent({
                 size="sm"
                 onClick={handleSaveSearch}
                 disabled={isSavingSearch}
-                className="flex items-center gap-1.5 text-xs text-brand-purple border-brand-purple/30 hover:bg-brand-purple/5 font-semibold"
+                className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 text-xs text-brand-purple border-brand-purple/30 hover:bg-brand-purple/5 font-semibold h-10 sm:h-11"
                 title="Save current search criteria to your profile"
               >
                 <Bookmark className="h-3.5 w-3.5" />
@@ -272,15 +272,15 @@ function ListingPageContent({
               variant="outline"
               size="sm"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden flex items-center gap-2 text-xs min-h-[44px]"
+              className="lg:hidden flex items-center justify-center gap-2 text-xs h-10 sm:h-11 w-full sm:w-auto"
             >
               <SlidersHorizontal className="h-4 w-4 text-brand-orange" />
               <span>Filters {hasActiveFilters && '•'}</span>
             </Button>
 
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-2 text-xs">
-              <ArrowUpDown className="h-3.5 w-3.5 text-body hidden sm:inline" />
+            <div className="flex items-center gap-2 text-xs w-full sm:w-auto">
+              <ArrowUpDown className="h-3.5 w-3.5 text-body hidden sm:inline shrink-0" />
               <label htmlFor="sort-select" className="text-body sr-only sm:not-sr-only">
                 Sort:
               </label>
@@ -292,9 +292,9 @@ function ListingPageContent({
                   setSortBy(val);
                   updateFilters({ sort: val === 'default' ? null : val });
                 }}
-                className="h-11 px-3 rounded-lg border border-border bg-white text-xs font-medium text-ink focus:outline-none focus:border-brand-orange"
+                className="w-full sm:w-auto h-10 sm:h-11 px-3 rounded-lg border border-border bg-white text-xs font-medium text-ink focus:outline-none focus:border-brand-orange"
               >
-                <option value="default">Featured / Recommended</option>
+                <option value="default">Recommended</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
               </select>
@@ -335,11 +335,10 @@ function ListingPageContent({
                         setListingType('');
                         updateFilters({ type: null });
                       }}
-                      className={`py-1.5 rounded-md font-medium transition-all ${
-                        listingType === ''
-                          ? 'bg-white text-ink shadow-sm'
-                          : 'text-body hover:text-ink'
-                      }`}
+                      className={`py-1.5 rounded-md font-medium transition-all ${listingType === ''
+                        ? 'bg-white text-ink shadow-sm'
+                        : 'text-body hover:text-ink'
+                        }`}
                     >
                       All
                     </button>
@@ -349,11 +348,10 @@ function ListingPageContent({
                         setListingType('sale');
                         updateFilters({ type: 'sale' });
                       }}
-                      className={`py-1.5 rounded-md font-medium transition-all ${
-                        listingType === 'sale'
-                          ? 'bg-brand-orange text-white shadow-sm'
-                          : 'text-body hover:text-ink'
-                      }`}
+                      className={`py-1.5 rounded-md font-medium transition-all ${listingType === 'sale'
+                        ? 'bg-brand-orange text-white shadow-sm'
+                        : 'text-body hover:text-ink'
+                        }`}
                     >
                       Buy
                     </button>
@@ -363,11 +361,10 @@ function ListingPageContent({
                         setListingType('rent');
                         updateFilters({ type: 'rent' });
                       }}
-                      className={`py-1.5 rounded-md font-medium transition-all ${
-                        listingType === 'rent'
-                          ? 'bg-brand-orange text-white shadow-sm'
-                          : 'text-body hover:text-ink'
-                      }`}
+                      className={`py-1.5 rounded-md font-medium transition-all ${listingType === 'rent'
+                        ? 'bg-brand-orange text-white shadow-sm'
+                        : 'text-body hover:text-ink'
+                        }`}
                     >
                       Rent
                     </button>
@@ -581,11 +578,10 @@ function ListingPageContent({
                             <button
                               key={p}
                               onClick={() => handlePageChange(p)}
-                              className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors ${
-                                p === currentPage
-                                  ? 'bg-brand-orange text-white shadow-sm'
-                                  : 'text-body hover:bg-surface hover:text-ink'
-                              }`}
+                              className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors ${p === currentPage
+                                ? 'bg-brand-orange text-white shadow-sm'
+                                : 'text-body hover:bg-surface hover:text-ink'
+                                }`}
                             >
                               {p}
                             </button>

@@ -40,16 +40,16 @@ export async function SocialMediaFeed({ videos }: SocialMediaFeedProps = {}) {
   };
 
   return (
-    <section className="py-20 sm:py-24 bg-white relative overflow-hidden">
+    <section className="py-12 sm:py-20 bg-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center text-center mb-12 sm:mb-16">
-          <span className="text-sm font-semibold uppercase tracking-wider text-brand-orange mb-3">
+        <div className="flex flex-col items-center text-center mb-8 sm:mb-14">
+          <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-brand-orange mb-2 sm:mb-3">
             Watch &amp; Tour
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-ink tracking-tight mb-4">
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-heading text-ink tracking-tight mb-3 sm:mb-4">
             Connect With Us on Social Media
           </h2>
-          <p className="text-base sm:text-lg text-body max-w-2xl">
+          <p className="text-sm sm:text-lg text-body max-w-2xl">
             Take a virtual tour, hear from our happy clients, and stay updated with the latest real estate trends.
           </p>
         </div>
@@ -112,14 +112,14 @@ export async function SocialMediaFeed({ videos }: SocialMediaFeedProps = {}) {
           </div>
         ) : (
           <>
-          <div className="flex items-stretch overflow-x-auto snap-x snap-mandatory gap-6 pb-8 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="flex items-stretch overflow-x-auto snap-x snap-mandatory gap-4 sm:gap-6 pb-4 sm:pb-8 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {activeVideos.map((video) => (
               <a
                 key={video.id}
                 href={video.video_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-[85vw] sm:w-[350px] lg:w-[400px] flex-shrink-0 snap-start group flex flex-col"
+                className="w-[78vw] sm:w-[350px] lg:w-[400px] flex-shrink-0 snap-start group flex flex-col"
               >
                 <Card hoverEffect={true} className="overflow-hidden bg-surface border-border flex flex-col h-full w-full">
                   <div className="relative aspect-video w-full overflow-hidden shrink-0">
@@ -131,60 +131,60 @@ export async function SocialMediaFeed({ videos }: SocialMediaFeedProps = {}) {
                     />
                     <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors duration-300" />
 
-                    {/* Play Button Overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-14 h-14 rounded-full bg-white/30 backdrop-blur-sm flex items-center justify-center group-hover:bg-brand-orange/90 transition-colors duration-300 shadow-lg">
-                        <Play className="w-6 h-6 text-white ml-1" fill="currentColor" />
+                      {/* Play Button Overlay */}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-14 h-14 rounded-full bg-white/30 backdrop-blur-sm flex items-center justify-center group-hover:bg-brand-orange/90 transition-colors duration-300 shadow-lg">
+                          <Play className="w-6 h-6 text-white ml-1" fill="currentColor" />
+                        </div>
+                      </div>
+
+                      {/* Platform Badge */}
+                      <div className={`absolute top-4 left-4 p-2 rounded-full shadow-md ${getPlatformBrandColor(video.platform)}`}>
+                        {getPlatformIcon(video.platform)}
                       </div>
                     </div>
 
-                    {/* Platform Badge */}
-                    <div className={`absolute top-4 left-4 p-2 rounded-full shadow-md ${getPlatformBrandColor(video.platform)}`}>
-                      {getPlatformIcon(video.platform)}
+                    <div className="p-5">
+                      <h3 className="font-bold text-lg text-ink line-clamp-2 group-hover:text-brand-orange transition-colors">
+                        {video.title}
+                      </h3>
+                      <div className="mt-3 flex items-center text-xs font-semibold text-body uppercase tracking-wider">
+                        Watch on {video.platform}
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="p-5">
-                    <h3 className="font-bold text-lg text-ink line-clamp-2 group-hover:text-brand-orange transition-colors">
-                      {video.title}
-                    </h3>
-                    <div className="mt-3 flex items-center text-xs font-semibold text-body uppercase tracking-wider">
-                      Watch on {video.platform}
-                    </div>
-                  </div>
-                </Card>
+                  </Card>
+                </a>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={SOCIAL_LINKS.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface text-sm font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                <Youtube className="w-4 h-4 text-[#FF0000]" />
+                YouTube
               </a>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href={SOCIAL_LINKS.youtube}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface text-sm font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
-            >
-              <Youtube className="w-4 h-4 text-[#FF0000]" />
-              YouTube
-            </a>
-            <a
-              href={SOCIAL_LINKS.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface text-sm font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
-            >
-              <Instagram className="w-4 h-4 text-[#dc2743]" />
-              Instagram
-            </a>
-            <a
-              href={SOCIAL_LINKS.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface text-sm font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
-            >
-              <Facebook className="w-4 h-4 text-[#1877F2]" />
-              Facebook
-            </a>
-          </div>
+              <a
+                href={SOCIAL_LINKS.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface text-sm font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                <Instagram className="w-4 h-4 text-[#dc2743]" />
+                Instagram
+              </a>
+              <a
+                href={SOCIAL_LINKS.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface text-sm font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                <Facebook className="w-4 h-4 text-[#1877F2]" />
+                Facebook
+              </a>
+            </div>
           </>
         )}
       </div>

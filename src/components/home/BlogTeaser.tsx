@@ -18,16 +18,16 @@ export async function BlogTeaser({ posts }: BlogTeaserProps = {}) {
   }
 
   return (
-    <section className="py-16 bg-surface">
+    <section className="py-10 sm:py-16 bg-surface">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-orange mb-1">
               <BookOpen className="h-3.5 w-3.5" />
               <span>Real Estate Knowledge Hub</span>
             </div>
-            <h2 className="text-3xl font-bold font-heading text-ink">
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading text-ink">
               Latest Property Spot Homes Articles
             </h2>
           </div>
@@ -41,7 +41,7 @@ export async function BlogTeaser({ posts }: BlogTeaserProps = {}) {
         </div>
 
         {/* Blog Cards Grid */}
-        <div className="flex items-stretch overflow-x-auto snap-x snap-mandatory gap-6 pb-8 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex items-stretch overflow-x-auto snap-x snap-mandatory gap-4 sm:gap-6 pb-4 sm:pb-8 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {recentPosts.map((post) => {
             const coverUrl = post.cover_image || FALLBACK_COVER;
             const formattedDate = new Date(post.created_at).toLocaleDateString('en-IN', {
@@ -54,7 +54,7 @@ export async function BlogTeaser({ posts }: BlogTeaserProps = {}) {
               <Link
                 key={post.id}
                 href={`/blog/${post.slug}`}
-                className="w-[85vw] sm:w-[320px] lg:w-[360px] flex-shrink-0 snap-start group rounded-xl border border-border bg-white shadow-card overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg flex flex-col"
+                className="w-[78vw] sm:w-[320px] lg:w-[360px] flex-shrink-0 snap-start group rounded-xl border border-border bg-white shadow-card overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg flex flex-col"
               >
                 <div className="relative aspect-[16/9] w-full bg-gray-100 overflow-hidden shrink-0">
                   <Image

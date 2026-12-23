@@ -664,17 +664,17 @@ export function HeroSearchBox() {
             variant="gradient"
             size="lg"
             isLoading={isNavigating}
-            className="flex-1 h-11 rounded-xl font-bold shadow-brand"
+            className="flex-1 h-11 rounded-xl font-bold shadow-brand whitespace-nowrap"
           >
-            {!isNavigating && <Search className="mr-2 h-4 w-4" />}
-            {isNavigating ? 'Searching...' : 'Search Properties'}
+            {!isNavigating && <Search className="mr-2 h-4 w-4 shrink-0" />}
+            {isNavigating ? 'Searching...' : 'Search'}
           </Button>
           <button
             type="button"
             onClick={() => setIsMoreFiltersOpen(true)}
-            className="shrink-0 h-11 px-4 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface text-xs font-semibold text-ink hover:border-brand-orange transition-colors"
+            className="shrink-0 h-11 px-4 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface text-xs font-semibold text-ink hover:border-brand-orange transition-colors whitespace-nowrap"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-brand-orange" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-brand-orange shrink-0" />
             <span>Filters{mobileMoreCount > 0 ? ` (${mobileMoreCount})` : ''}</span>
           </button>
         </div>

@@ -70,7 +70,7 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
         .then((settings) => {
           if (isMounted && settings.contact_phone) setPhone(settings.contact_phone);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     const fetchSession = async () => {
@@ -142,9 +142,9 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
   };
 
   return (
-    <header className="sticky top-2.5 sm:top-4 z-50 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 transition-all mb-3 sm:mb-6 overflow-x-clip">
-      {/* Floating Dynamic Island Container */}
-      <div className="relative w-full max-w-full rounded-full border border-border/80 bg-white/95 backdrop-blur-xl shadow-md sm:shadow-lg hover:shadow-xl transition-all duration-300 px-3.5 sm:px-6 py-1.5 sm:py-2.5 flex items-center justify-between gap-2 overflow-hidden lg:overflow-visible">
+    <header className="sticky top-0 lg:top-4 z-50 w-full max-w-7xl mx-auto px-0 lg:px-8 transition-all mb-0 lg:mb-6 overflow-x-clip">
+      {/* Flush Mobile Header Bar / Desktop Floating Pill Container */}
+      <div className="relative w-full max-w-full rounded-none lg:rounded-full border-b lg:border border-border/80 bg-white/95 backdrop-blur-xl shadow-sm lg:shadow-lg hover:shadow-xl transition-all duration-300 px-4 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 overflow-hidden lg:overflow-visible">
         {/* Brand Logo - Scaled cleanly across narrow mobile viewports */}
         <Link href="/" className="flex items-center shrink-0 min-w-0 max-w-[calc(100%-3.5rem)] sm:max-w-none group py-0.5">
           <Logo className="h-5 min-[380px]:h-6 sm:h-7 lg:h-7 xl:h-8 w-auto max-w-full hover:scale-105 transition-transform duration-300 origin-left" />
@@ -320,11 +320,11 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
               </div>
             </>
           ) : (
-            <Button 
-              type="button" 
-              onClick={() => router.push('?auth=login', { scroll: false })} 
-              variant="gradient" 
-              size="sm" 
+            <Button
+              type="button"
+              onClick={() => router.push('?auth=login', { scroll: false })}
+              variant="gradient"
+              size="sm"
               className="rounded-full text-xs px-4"
             >
               <User className="mr-1.5 h-3.5 w-3.5" />
@@ -349,7 +349,7 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-x-3 sm:inset-x-4 top-[72px] sm:top-24 z-50 rounded-2xl border border-border bg-white/98 shadow-2xl backdrop-blur-xl lg:hidden flex flex-col p-5 sm:p-6 animate-in fade-in slide-in-from-top-4 duration-200 max-h-[80vh] overflow-y-auto">
+        <div className="fixed inset-x-3 sm:inset-x-4 top-[62px] sm:top-[68px] z-50 rounded-2xl border border-border bg-white/98 shadow-2xl backdrop-blur-xl lg:hidden flex flex-col p-5 sm:p-6 animate-in fade-in slide-in-from-top-4 duration-200 max-h-[80vh] overflow-y-auto">
           <div className="flex flex-col gap-2">
             {NAV_LINKS.map((link) => {
               const isActive =
@@ -441,13 +441,13 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
                 </button>
               </>
             ) : (
-              <Button 
-                type="button" 
+              <Button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   router.push('?auth=login', { scroll: false });
-                }} 
-                variant="gradient" 
+                }}
+                variant="gradient"
                 className="w-full justify-center rounded-full"
               >
                 <User className="mr-2 h-4 w-4" />

@@ -9,16 +9,16 @@ export function EMICalculator() {
 
   return (
     <>
-      {/* Floating Button on the right side */}
+      {/* Floating Button on the right side (lower & slimmer on mobile so Hero search stays clear) */}
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed top-1/2 right-0 -translate-y-1/2 z-[100] bg-brand-orange text-white w-11 sm:w-12 py-5 sm:py-6 rounded-l-xl shadow-[-4px_0_24px_rgba(190,59,28,0.35)] flex flex-col items-center justify-center hover:bg-[#9E2E14] hover:w-14 hover:pr-2 transition-all duration-300 group border border-r-0 border-white/20"
+        className="fixed bottom-24 right-0 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-[85] bg-brand-orange text-white w-8 sm:w-12 py-3 sm:py-6 rounded-l-xl shadow-[-4px_0_24px_rgba(190,59,28,0.35)] flex flex-col items-center justify-center hover:bg-[#9E2E14] sm:hover:w-14 sm:hover:pr-2 transition-all duration-300 group border border-r-0 border-white/20"
         aria-label="EMI Calc - Open Home Loan EMI Calculator"
       >
-        <Calculator className="h-5 w-5 mb-3 group-hover:scale-110 transition-transform" aria-hidden="true" />
+        <Calculator className="h-4 w-4 sm:h-5 sm:w-5 mb-2 sm:mb-3 group-hover:scale-110 transition-transform" aria-hidden="true" />
         <span
-          className="text-xs font-bold uppercase tracking-widest whitespace-nowrap"
+          className="text-[10px] sm:text-xs font-bold uppercase tracking-widest whitespace-nowrap"
           style={{ writingMode: 'vertical-rl', transform: 'rotate(0deg)' }}
         >
           EMI Calc

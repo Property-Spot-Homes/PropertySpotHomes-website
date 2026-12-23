@@ -134,9 +134,9 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
             prev.map((m) =>
               m.id === '1'
                 ? {
-                    ...m,
-                    text: `Hi ${name}! 👋 I'm your Property Spot Homes AI Assistant. I can help you find verified properties across the Palghar–Andheri corridor, check RERA details, or calculate loan EMIs. What are you looking for today?`,
-                  }
+                  ...m,
+                  text: `Hi ${name}! 👋 I'm your Property Spot Homes AI Assistant. I can help you find verified properties across the Palghar–Andheri corridor, check RERA details, or calculate loan EMIs. What are you looking for today?`,
+                }
                 : m
             )
           );
@@ -159,9 +159,9 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
             prev.map((m) =>
               m.id === '1'
                 ? {
-                    ...m,
-                    text: `Hi ${name}! 👋 I'm your Property Spot Homes AI Assistant. I can help you find verified properties across the Palghar–Andheri corridor, check RERA details, or calculate loan EMIs. What are you looking for today?`,
-                  }
+                  ...m,
+                  text: `Hi ${name}! 👋 I'm your Property Spot Homes AI Assistant. I can help you find verified properties across the Palghar–Andheri corridor, check RERA details, or calculate loan EMIs. What are you looking for today?`,
+                }
                 : m
             )
           );
@@ -195,7 +195,7 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
           );
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       isMounted = false;
     };
@@ -373,18 +373,18 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
   return (
     <>
       {/* Floating Action Button & Bubble */}
-      <div 
+      <div
         className={cn(
           "fixed left-4 sm:left-6 z-40 flex flex-col items-start gap-3 transition-all duration-300 origin-bottom-left",
-          isPropertyDetail ? "bottom-20 lg:bottom-6" : "bottom-6",
+          isPropertyDetail ? "bottom-16 sm:bottom-6" : "bottom-4 sm:bottom-6",
           isOpen ? "opacity-0 pointer-events-none scale-50" : "opacity-100 scale-100"
         )}
       >
-        {/* Rotating Speech Bubble */}
-        <div 
+        {/* Rotating Speech Bubble (Desktop/Tablet only so mobile stays uncongested) */}
+        <div
           key={currentPhraseIndex}
           className={cn(
-            "bg-white border border-border px-4 py-2.5 rounded-2xl rounded-bl-none shadow-lg text-sm text-ink font-semibold whitespace-nowrap max-w-[calc(100vw-110px)] truncate transition-all duration-500 relative cursor-pointer hover:bg-gray-50 ml-2 sm:ml-4 origin-bottom-left animate-in fade-in zoom-in-95",
+            "hidden sm:block bg-white border border-border px-4 py-2.5 rounded-2xl rounded-bl-none shadow-lg text-sm text-ink font-semibold whitespace-nowrap max-w-[calc(100vw-110px)] truncate transition-all duration-500 relative cursor-pointer hover:bg-gray-50 ml-4 origin-bottom-left animate-in fade-in zoom-in-95",
             showPopup ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-75 translate-y-4 pointer-events-none"
           )}
           onClick={() => setIsOpen(true)}
@@ -395,12 +395,12 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
 
         <button
           onClick={() => setIsOpen(true)}
-          className="p-4 rounded-full bg-brand-orange text-white shadow-[0_0_20px_rgba(232,96,63,0.4)] hover:scale-110 transition-all duration-300 group relative"
+          className="p-3 sm:p-4 rounded-full bg-brand-orange text-white shadow-[0_0_20px_rgba(232,96,63,0.4)] hover:scale-110 transition-all duration-300 group relative"
           aria-label="Open AI Assistant"
         >
-          <Bot className="w-6 h-6 group-hover:animate-wiggle" />
+          <Bot className="w-5 h-5 sm:w-6 sm:h-6 group-hover:animate-wiggle" />
           {authState === 'authenticated' && (
-            <span className="absolute top-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white animate-pulse" />
+            <span className="absolute top-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-emerald-500 rounded-full border-2 border-white animate-pulse" />
           )}
         </button>
       </div>
@@ -436,7 +436,7 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
               </p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => setIsOpen(false)}
             className="p-2 hover:bg-white/10 rounded-full transition-colors text-gray-400 hover:text-white"
             aria-label="Minimize"
@@ -506,8 +506,8 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-surface">
               {messages.map((msg) => (
-                <div 
-                  key={msg.id} 
+                <div
+                  key={msg.id}
                   className={cn(
                     "flex w-full",
                     msg.sender === 'user' ? "justify-end" : "justify-start"
@@ -515,8 +515,8 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
                 >
                   <div className={cn(
                     "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm",
-                    msg.sender === 'user' 
-                      ? "bg-brand-orange text-white rounded-br-none" 
+                    msg.sender === 'user'
+                      ? "bg-brand-orange text-white rounded-br-none"
                       : "bg-white text-ink border border-border rounded-bl-none"
                   )}>
                     <div className="text-sm leading-relaxed">
@@ -551,7 +551,7 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
                   </div>
                 </div>
               ))}
-              
+
               {isTyping && (
                 <div className="flex w-full justify-start">
                   <div className="bg-white border border-border rounded-2xl rounded-bl-none px-4 py-3 shadow-sm flex items-center gap-1">
@@ -582,14 +582,14 @@ export function AiChatWidget({ initialGreeting }: { initialGreeting?: string } =
             {/* Input Area */}
             <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-border rounded-b-2xl">
               <div className="flex items-center gap-2 bg-surface border border-border rounded-full pr-1 pl-4 py-1">
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   placeholder="Ask me about properties..."
                   className="flex-1 bg-transparent border-none focus:outline-none text-sm text-ink py-2"
                 />
-                <button 
+                <button
                   type="submit"
                   disabled={!inputValue.trim() || isTyping}
                   className="w-8 h-8 rounded-full bg-brand-orange text-white flex items-center justify-center shrink-0 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#CF5033] transition-colors"
