@@ -21,7 +21,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "property-spot-website"
+      "service": "propertyspothomes-website"
     }
   ],
   "durable_objects": {
