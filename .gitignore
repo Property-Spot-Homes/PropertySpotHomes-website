@@ -1,0 +1,43 @@
+node_modules/
+.next/
+.next-check/
+.vercel/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.open-next
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler
+cloudflare-env.d.ts
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Planning docs, audits, blueprints, client docs, and internal notes
+/docs/
+*.docx
+*.xlsx
+*.pdf
+*.report.html
+/map_test.html
+/Property Spot*.html
+*cloudflare-gateway*
+
+# Agent tooling, editor config, and Lighthouse/audit artifacts
+/.agents/
+/skills-lock.json
+/.vscode/
+/latest-run/
+
+# Database migrations, seeds, temp CLI state, and standalone utility scripts
+/supabase/
+/scripts/
+
+# Root logo duplicates (live site logos are inside public/)
+/WB logo.jpeg
+/color logo.jpeg
+/trans logo.png

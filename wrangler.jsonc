@@ -1,0 +1,46 @@
+{
+  "name": "property-spot-website",
+  "main": "./custom-worker.ts",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  },
+  "images": { "binding": "IMAGES" },
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "propertyspothomes-media"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "property-spot-website"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"]
+    }
+  ],
+  "triggers": { "crons": ["0 3 * * 1"] },
+  "vars": {
+    "R2_ACCOUNT_ID": "22209cb349f9988426deb2d4bb82ee1b",
+    "R2_BUCKET_NAME": "propertyspothomes-media",
+    "NEXT_INC_CACHE_R2_PREFIX": "incremental-cache",
+    "CLOUDFLARE_ACCOUNT_ID": "22209cb349f9988426deb2d4bb82ee1b",
+    "CLOUDFLARE_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "APP_ENV": "production"
+  }
+}

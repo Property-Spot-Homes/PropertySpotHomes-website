@@ -1,0 +1,46 @@
+{
+  "name": "property-spot-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "node --test src/lib/utils/price-stats.test.ts src/lib/utils/format-indian.test.ts src/lib/utils/insights-ranking.test.ts src/lib/utils/price-guide-stats.test.ts src/lib/utils/insights-visibility.test.ts src/lib/utils/heatmap-stats.test.ts src/lib/utils/locality-helpers.test.ts src/lib/utils/google-maps.test.ts src/lib/utils/insights-config.test.ts src/lib/utils/insights-csv.test.ts src/lib/validations/insights-admin.test.ts src/lib/utils/property-gallery.test.ts src/lib/utils/video-link.test.ts src/lib/utils/effective-media.test.ts src/lib/utils/media-assets-helpers.test.ts src/lib/validations/project-wizard.test.ts src/lib/upload/client-upload.test.ts src/lib/utils/project-wizard-helpers.test.ts src/lib/utils/grouped-listing-helpers.test.ts src/lib/utils/property-types.test.ts src/lib/utils/emi.test.ts src/lib/utils/faq-categories.test.ts src/lib/utils/hero-stats.test.ts src/lib/utils/registration-prompt.test.ts src/lib/seo/metadata.test.ts src/lib/data/careers.test.ts src/lib/utils/cron-auth.test.ts src/lib/utils/auth-redirect.test.ts src/lib/types/cms-pages.test.ts src/lib/data/growth.test.ts src/lib/data/directors.test.ts src/lib/utils/sanitize-html.test.ts src/lib/chat/chat-engine.test.ts --passWithNoTests",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1157.0",
+    "@aws-sdk/s3-request-presigner": "^3.1157.0",
+    "@opennextjs/cloudflare": "^1.21.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.117.2",
+    "@types/leaflet": "^1.9.23",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.446.0",
+    "next": "^15.5.29",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.15.4",
+    "tailwind-merge": "^2.5.2",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.8",
+    "@types/react": "^18.3.8",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.5.29",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.2",
+    "wrangler": "^4.174.0"
+  }
+}

@@ -1,0 +1,29 @@
+Proprietary Software License
+
+Copyright (c) 2026 Property Spot Homes Private Limited. All rights reserved.
+
+This repository contains proprietary software, source code, design assets, and
+documentation belonging to Property Spot Homes Private Limited
+(MahaRERA Registration No.: A041242604001).
+
+Access to this repository is restricted to authorized personnel and
+contributors of Property Spot Homes Private Limited. Except where expressly
+authorized in writing by Property Spot Homes Private Limited, you may not:
+
+1. Copy, reproduce, distribute, publish, display, sublicense, sell, or lease
+   any part of this codebase or its bundled brand assets;
+2. Modify, adapt, or create derivative works from this software for third-party
+   or competing commercial use; or
+3. Remove or alter any copyright, trademark, or proprietary notices contained
+   within the files.
+
+Third-party open-source packages installed via npm remain governed by their
+respective licenses.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
