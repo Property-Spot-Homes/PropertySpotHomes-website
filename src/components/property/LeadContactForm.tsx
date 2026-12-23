@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 import { MessageSquare, Phone, Send, CheckCircle2, ShieldCheck, Mail, CheckSquare, Square } from 'lucide-react';
 import { createEnquiry } from '@/lib/api/enquiries';
 import { createClient } from '@/utils/supabase/client';
+import { toIndianMobile10 } from '@/lib/utils/phone';
 import { trackEvent, GA_EVENTS } from '@/lib/analytics';
 
 interface LeadContactFormProps {
@@ -68,6 +69,10 @@ export function LeadContactForm({
           if (user.email) {
             setEmail((prev) => prev || user.email!);
           }
+          const userPhone = toIndianMobile10(user.phone || (user.user_metadata?.phone as string | undefined));
+          if (userPhone) {
+            setMobile((prev) => prev || userPhone);
+          }
         }
       } catch {
         // Guest mode, ignore
@@ -103,7 +108,7 @@ export function LeadContactForm({
       return;
     }
 
-    const cleanMobile = mobile.trim().replace(/\D/g, '');
+    const cleanMobile = toIndianMobile10(mobile);
     if (!/^[6-9]\d{9}$/.test(cleanMobile)) {
       toast({
         title: 'Invalid Mobile Number',

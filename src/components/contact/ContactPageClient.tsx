@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast';
 import Logo from '@/components/ui/Logo';
 import { createEnquiry } from '@/lib/api/enquiries';
 import { createClient } from '@/utils/supabase/client';
+import { toIndianMobile10 } from '@/lib/utils/phone';
 import type { ContactPageData } from '@/lib/types/cms-pages';
 
 export function ContactPageClient({
@@ -47,6 +48,10 @@ export function ContactPageClient({
           if (user.email) {
             setEmail((prev) => prev || user.email || '');
           }
+          const userPhone = toIndianMobile10(user.phone || (user.user_metadata?.phone as string | undefined));
+          if (userPhone) {
+            setPhone((prev) => prev || userPhone);
+          }
         }
       } catch {
         // Guest mode fallback
@@ -77,7 +82,7 @@ export function ContactPageClient({
       return;
     }
 
-    const cleanPhone = phone.trim().replace(/\D/g, '');
+    const cleanPhone = toIndianMobile10(phone);
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
       toast({
         title: 'Invalid Mobile Number',

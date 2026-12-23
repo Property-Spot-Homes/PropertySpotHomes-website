@@ -3,13 +3,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Mail, Lock, User, LogIn, UserPlus, X, RefreshCw, ShieldCheck, LayoutDashboard, ArrowRight, Shield, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, User, Phone, LogIn, UserPlus, X, RefreshCw, ShieldCheck, LayoutDashboard, ArrowRight, Shield, Eye, EyeOff } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { createClient } from '@/utils/supabase/client';
 import { getSafeInternalRedirect } from '@/lib/utils/auth-redirect';
+import { normalizeRegistrationPhone } from '@/lib/utils/phone';
 
 export function AuthModal() {
   const router = useRouter();
@@ -26,7 +27,14 @@ export function AuthModal() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', password: '', otp: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    password: '',
+    intent: '' as '' | 'buy' | 'rent' | 'invest',
+    otp: '',
+  });
 
   // Resend OTP Cooldown
   const [cooldown, setCooldown] = useState(0);
@@ -58,13 +66,16 @@ export function AuthModal() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, pathname, router, searchParams]);
 
-  // Handle unauthorized admin error redirect notification
+  // Handle URL error notifications (unauthorized admin or expired verification link)
   useEffect(() => {
     const errorParam = searchParams.get('error');
-    if (errorParam === 'unauthorized_admin') {
+    if (errorParam === 'unauthorized_admin' || errorParam === 'verification_failed') {
       toast({
-        title: 'Access Restricted',
-        description: 'You do not have administrative privileges to access that section.',
+        title: errorParam === 'verification_failed' ? 'Verification Link Expired' : 'Access Restricted',
+        description:
+          errorParam === 'verification_failed'
+            ? 'Your verification link is invalid or has expired. Please sign in or request a new code.'
+            : 'You do not have administrative privileges to access that section.',
         type: 'error',
       });
       const params = new URLSearchParams(searchParams.toString());
@@ -229,17 +240,51 @@ export function AuthModal() {
     });
   };
 
+  const buildSignupRedirectUrl = () => {
+    const safeNext = getSafeInternalRedirect(redirectPath, window.location.origin);
+    const callbackUrl = new URL('/auth/callback', window.location.origin);
+    if (safeNext) {
+      callbackUrl.searchParams.set('next', safeNext);
+    }
+    return callbackUrl.toString();
+  };
+
   const doRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const phoneResult = normalizeRegistrationPhone(formData.phone);
+    if (!phoneResult.valid) {
+      toast({
+        title: 'Valid Phone Required',
+        description: phoneResult.error || 'Please enter a valid 10-digit mobile number.',
+        type: 'error',
+      });
+      return;
+    }
+
     setIsLoading(true);
     const supabase = createClient();
 
+    const userMetadata: Record<string, any> = {
+      full_name: formData.name.trim(),
+      phone: phoneResult.normalized,
+    };
+    if (formData.intent) {
+      userMetadata.property_preferences = {
+        intent: formData.intent,
+        property_type: null,
+        min_budget: null,
+        max_budget: null,
+      };
+    }
+
     const { error } = await supabase.auth.signUp({
-      email: formData.email,
+      email: formData.email.trim(),
       password: formData.password,
       options: {
-        data: { full_name: formData.name }
-      }
+        data: userMetadata,
+        emailRedirectTo: buildSignupRedirectUrl(),
+      },
     });
 
     setIsLoading(false);
@@ -249,15 +294,15 @@ export function AuthModal() {
       // Keep it generic to prevent user enumeration
       toast({
         title: 'Registration Note',
-        description: 'If this email isn\'t already registered, check your inbox for a verification code.',
+        description: 'If this email isn\'t already registered, check your inbox for a verification code or link.',
         type: 'info'
       });
-      sessionStorage.setItem('unverified_email', formData.email);
+      sessionStorage.setItem('unverified_email', formData.email.trim());
       switchView('otp');
       return;
     }
 
-    sessionStorage.setItem('unverified_email', formData.email);
+    sessionStorage.setItem('unverified_email', formData.email.trim());
     switchView('otp');
   };
 
@@ -302,7 +347,10 @@ export function AuthModal() {
 
     const { error } = await supabase.auth.resend({
       type: 'signup',
-      email: emailToVerify
+      email: emailToVerify,
+      options: {
+        emailRedirectTo: buildSignupRedirectUrl(),
+      },
     });
 
     setIsLoading(false);
@@ -513,6 +561,18 @@ export function AuthModal() {
                         icon={<User className="w-4 h-4" />}
                       />
                       <Input
+                        id="auth-register-phone"
+                        label="Phone Number"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder="+91 98765 43210"
+                        required
+                        value={formData.phone}
+                        onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })}
+                        icon={<Phone className="w-4 h-4" />}
+                      />
+                      <Input
                         id="auth-register-email"
                         label="Email Address"
                         type="email"
@@ -523,6 +583,35 @@ export function AuthModal() {
                         onChange={(e: any) => setFormData({ ...formData, email: e.target.value })}
                         icon={<Mail className="w-4 h-4" />}
                       />
+                      <div className="space-y-1.5">
+                        <span className="block text-xs font-semibold text-ink uppercase tracking-wider">
+                          Looking To <span className="text-muted font-normal normal-case">(Optional)</span>
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {(['buy', 'rent', 'invest'] as const).map((option) => {
+                            const selected = formData.intent === option;
+                            return (
+                              <button
+                                key={option}
+                                type="button"
+                                onClick={() =>
+                                  setFormData({
+                                    ...formData,
+                                    intent: selected ? '' : option,
+                                  })
+                                }
+                                className={`py-2 px-3 rounded-md text-xs font-semibold border transition-colors capitalize ${
+                                  selected
+                                    ? 'bg-brand-orange text-white border-brand-orange shadow-sm'
+                                    : 'bg-surface text-body border-border hover:border-brand-orange/50 hover:text-ink'
+                                }`}
+                              >
+                                {option}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                       <div className="space-y-1.5">
                         <label htmlFor="auth-register-password" className="block text-xs font-semibold text-ink uppercase tracking-wider">Password</label>
                         <div className="relative">
@@ -583,12 +672,12 @@ export function AuthModal() {
                   <div className="text-center mb-6">
                     <h2 id="auth-modal-title" className="text-2xl font-bold text-ink mb-1">Verify Email</h2>
                     <p className="text-body text-sm px-4" role="status" aria-live="polite">
-                      We&apos;ve sent an 8-digit verification code to <span className="font-semibold">{formData.email || 'your email'}</span>
+                      We&apos;ve sent a verification code to <span className="font-semibold">{formData.email || 'your email'}</span>
                     </p>
                   </div>
 
                   <Card hoverEffect={false} className="p-5 sm:p-6 text-center">
-                    <form onSubmit={doVerifyOtp} className="space-y-6">
+                    <form onSubmit={doVerifyOtp} className="space-y-5">
                       <div className="space-y-2">
                         <label htmlFor="auth-otp-code" className="block text-xs font-semibold text-ink uppercase tracking-wider">Enter Code</label>
                         <input
@@ -600,11 +689,14 @@ export function AuthModal() {
                           maxLength={8}
                           required
                           autoFocus
-                          placeholder="00000000"
+                          placeholder="••••••"
                           value={formData.otp}
                           onChange={(e) => setFormData({ ...formData, otp: e.target.value.replace(/\D/g, '') })}
                           className="w-48 mx-auto text-center tracking-[0.3em] text-2xl font-bold rounded-lg border border-border bg-white px-4 py-3 text-ink placeholder:text-muted transition-colors focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20"
                         />
+                        <p className="text-xs text-muted pt-1">
+                          Received a confirmation link instead? Simply click the link in your email to complete verification.
+                        </p>
                       </div>
 
                       <Button type="submit" variant="primary" className="w-full" isLoading={isLoading} disabled={isLoading || formData.otp.length < 6}>
