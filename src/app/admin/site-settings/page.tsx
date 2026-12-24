@@ -24,6 +24,7 @@ export default function SiteSettingsPage() {
     business_hours: 'Mon–Sun: 10:30 AM – 7:30 PM',
     copyright_text: '© 2026 Property Spot Homes. All rights reserved.',
     ai_greeting: 'Hi! I am your Property Spot assistant. How can I help you find your dream home?',
+    ai_chatbot_enabled: 'false',
   });
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -266,9 +267,38 @@ export default function SiteSettingsPage() {
         <Card hoverEffect={false} className="p-6">
           <h2 className="text-lg font-bold text-ink mb-4 flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-brand-orange" />
-            Floating Widgets (WhatsApp & AI Chat)
+            Floating Widgets (WhatsApp &amp; AI Chat)
           </h2>
           <div className="space-y-4">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface p-4">
+              <div>
+                <p className="text-sm font-semibold text-ink">Show AI Chatbot on User-Facing Website</p>
+                <p className="text-xs text-body mt-0.5">
+                  Toggle visibility of the floating AI assistant on public pages and buyer dashboard. (Admin AI Copilot remains enabled.)
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.ai_chatbot_enabled === 'true'}
+                aria-label="Toggle AI Chatbot visibility"
+                onClick={() =>
+                  handleSettingChange(
+                    'ai_chatbot_enabled',
+                    settings.ai_chatbot_enabled === 'true' ? 'false' : 'true'
+                  )
+                }
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-orange/30 ${
+                  settings.ai_chatbot_enabled === 'true' ? 'bg-brand-orange' : 'bg-gray-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                    settings.ai_chatbot_enabled === 'true' ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
             <Input
               label="WhatsApp Helpline Number"
               placeholder="e.g. +917219765947"

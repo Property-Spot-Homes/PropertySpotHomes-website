@@ -101,6 +101,7 @@ export async function updateSettings(updates: Partial<GlobalSettings>): Promise<
     revalidatePath('/help');
     revalidatePath('/property/[slug]', 'page');
     revalidatePath('/admin/site-settings');
+    revalidatePath('/admin/pages');
     revalidatePath('/admin/pages/homepage');
 
     return {};
