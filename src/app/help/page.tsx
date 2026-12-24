@@ -101,7 +101,7 @@ export default async function HelpPage() {
                 Contact Us
               </Link>
               <Link
-                href="/profile?tab=support"
+                href="/support"
                 className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-xl border border-border bg-white text-ink font-semibold hover:border-brand-purple hover:text-brand-purple transition-colors"
               >
                 Raise a Support Ticket

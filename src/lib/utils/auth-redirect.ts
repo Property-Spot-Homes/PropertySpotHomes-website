@@ -11,6 +11,8 @@ const ALLOWED_INTERNAL_PREFIXES = [
   '/blog',
   '/about',
   '/contact',
+  '/help',
+  '/support',
   '/careers',
   '/admin',
   '/thank-you',

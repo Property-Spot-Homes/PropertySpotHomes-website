@@ -81,6 +81,28 @@ export interface LiveAdminOperationalSummary {
     draft: number;
     titles: Array<{ title: string; slug: string; category: string; published: boolean }>;
   };
+  supportTickets?: {
+    total: number;
+    open: number;
+    inProgress: number;
+    resolved: number;
+    recent: Array<{
+      id: string;
+      subject: string;
+      name: string;
+      email: string;
+      status: string;
+      priority: string;
+    }>;
+  };
+  siteSettings?: {
+    aiChatbotEnabled: boolean;
+    insightsEnabled: boolean;
+    contactPhone: string;
+    contactEmail: string;
+    supportEmail: string;
+    businessHours: string;
+  };
 }
 
 export function stripHtmlToText(html: string): string {
@@ -767,13 +789,33 @@ export async function loadLiveAdminOperationalSummary(
   supabaseAdmin: SupabaseClient,
   dataset: LiveChatDataset
 ): Promise<LiveAdminOperationalSummary> {
-  const enqRes = await supabaseAdmin
-    .from('enquiries')
-    .select('id, name, mobile, email, status, property_id, created_at')
-    .order('created_at', { ascending: false })
-    .limit(200);
+  const [enqRes, ticketRes, settingsRes, insightsRes] = await Promise.all([
+    supabaseAdmin
+      .from('enquiries')
+      .select('id, name, mobile, email, status, property_id, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200),
+    (supabaseAdmin as any)
+      .from('support_tickets')
+      .select('id, subject, name, email, status, priority, created_at')
+      .order('created_at', { ascending: false })
+      .limit(100),
+    supabaseAdmin.from('global_settings').select('key, value'),
+    supabaseAdmin
+      .from('insights_settings')
+      .select('is_section_enabled')
+      .eq('id', 'default')
+      .maybeSingle(),
+  ]);
 
   const enquiriesList: Array<any> = Array.isArray(enqRes.data) ? enqRes.data : [];
+  const ticketsList: Array<any> = Array.isArray(ticketRes.data) ? ticketRes.data : [];
+  const settingsMap = new Map<string, string>(
+    (Array.isArray(settingsRes.data) ? settingsRes.data : []).map((r: any) => [
+      String(r.key),
+      String(r.value ?? ''),
+    ])
+  );
   const propTitleMap = new Map(dataset.inventory.map((i) => [i.id, i.title]));
 
   const enqSummary = {
@@ -843,6 +885,28 @@ export async function loadLiveAdminOperationalSummary(
         category: b.category,
         published: b.published,
       })),
+    },
+    supportTickets: {
+      total: ticketsList.length,
+      open: ticketsList.filter((t) => t.status === 'open').length,
+      inProgress: ticketsList.filter((t) => t.status === 'in_progress').length,
+      resolved: ticketsList.filter((t) => t.status === 'resolved' || t.status === 'closed').length,
+      recent: ticketsList.slice(0, 6).map((t) => ({
+        id: String(t.id),
+        subject: String(t.subject),
+        name: String(t.name),
+        email: String(t.email),
+        status: String(t.status),
+        priority: String(t.priority || 'normal'),
+      })),
+    },
+    siteSettings: {
+      aiChatbotEnabled: settingsMap.get('ai_chatbot_enabled')?.toLowerCase() === 'true',
+      insightsEnabled: Boolean((insightsRes.data as any)?.is_section_enabled),
+      contactPhone: settingsMap.get('contact_phone') || dataset.businessInfo.contactPhone,
+      contactEmail: settingsMap.get('contact_email') || dataset.businessInfo.contactEmail,
+      supportEmail: settingsMap.get('support_email') || 'support@propertyspothomes.com',
+      businessHours: settingsMap.get('business_hours') || dataset.businessInfo.businessHours,
     },
   };
 }

@@ -2,6 +2,7 @@ export const COMPANY_LEGAL_NAME = 'Property Spot Homes Private Limited';
 export const COMPANY_BRAND_NAME = 'Property Spot Homes';
 export const OFFICIAL_RERA_NUMBER = 'A041242604001';
 export const OFFICIAL_CONTACT_EMAIL = 'official@propertyspothomes.com';
+export const OFFICIAL_SUPPORT_EMAIL = 'support@propertyspothomes.com';
 export const OFFICIAL_SUPPORT_PHONE = '+91 72197 65947';
 export const OFFICIAL_WHATSAPP_NUMBER = '+917219765947';
 export const OFFICIAL_BUSINESS_HOURS = 'Mon–Sun: 10:30 AM – 7:30 PM';

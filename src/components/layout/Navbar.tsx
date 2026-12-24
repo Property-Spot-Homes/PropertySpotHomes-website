@@ -70,7 +70,7 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
         .then((settings) => {
           if (isMounted && settings.contact_phone) setPhone(settings.contact_phone);
         })
-        .catch(() => { });
+        .catch(() => {});
     }
 
     const fetchSession = async () => {
@@ -298,7 +298,7 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
                         <HelpCircle className="w-4 h-4 text-muted" /> Help Center
                       </Link>
                       <Link
-                        href={userRole === 'admin' ? '/admin/support' : '/profile?tab=support'}
+                        href="/support"
                         className="flex items-center gap-3 px-4 py-2.5 text-sm text-ink hover:bg-surface transition-colors"
                         onClick={() => setIsProfileOpen(false)}
                       >
@@ -320,11 +320,11 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
               </div>
             </>
           ) : (
-            <Button
-              type="button"
-              onClick={() => router.push('?auth=login', { scroll: false })}
-              variant="gradient"
-              size="sm"
+            <Button 
+              type="button" 
+              onClick={() => router.push('?auth=login', { scroll: false })} 
+              variant="gradient" 
+              size="sm" 
               className="rounded-full text-xs px-4"
             >
               <User className="mr-1.5 h-3.5 w-3.5" />
@@ -412,7 +412,7 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
                   Help Center
                 </Link>
                 <Link
-                  href={userRole === 'admin' ? '/admin/support' : '/profile?tab=support'}
+                  href="/support"
                   className={cn(
                     buttonVariants({ variant: 'outline' }),
                     'w-full justify-center rounded-full'
@@ -441,13 +441,13 @@ export function Navbar({ initialPhone }: { initialPhone?: string } = {}) {
                 </button>
               </>
             ) : (
-              <Button
-                type="button"
+              <Button 
+                type="button" 
                 onClick={() => {
                   setMobileMenuOpen(false);
                   router.push('?auth=login', { scroll: false });
-                }}
-                variant="gradient"
+                }} 
+                variant="gradient" 
                 className="w-full justify-center rounded-full"
               >
                 <User className="mr-2 h-4 w-4" />

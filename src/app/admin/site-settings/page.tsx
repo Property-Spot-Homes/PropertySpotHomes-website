@@ -19,6 +19,7 @@ export default function SiteSettingsPage() {
   const [settings, setSettings] = useState<GlobalSettings>({
     contact_phone: '+917219765947',
     contact_email: 'official@propertyspothomes.com',
+    support_email: 'support@propertyspothomes.com',
     whatsapp_number: '+917219765947',
     office_address: "Property Spot Homes Private Limited, Shop 12/13, 2nd Floor, The Midtown, Virar Nalasopara Link Road, Near St. Anne's High School, Sri Prastha Complex, Nalasopara West, Palghar - 401203",
     business_hours: 'Mon–Sun: 10:30 AM – 7:30 PM',
@@ -240,6 +241,13 @@ export default function SiteSettingsPage() {
               type="email"
               value={settings.contact_email || ''}
               onChange={(e) => handleSettingChange('contact_email', e.target.value)}
+            />
+            <Input
+              label="Customer Support Email"
+              placeholder="support@propertyspothomes.com"
+              type="email"
+              value={settings.support_email || ''}
+              onChange={(e) => handleSettingChange('support_email', e.target.value)}
             />
             <div className="sm:col-span-2">
               <Input

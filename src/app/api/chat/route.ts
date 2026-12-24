@@ -5,6 +5,11 @@ import {
   loadLiveAdminOperationalSummary,
   loadLiveChatDataset,
 } from '@/lib/chat/retrieval';
+import {
+  executeAdminCopilotAction,
+  extractAdminActionTag,
+  parseDirectAdminAction,
+} from '@/lib/chat/admin-actions';
 import { executeGroundedChatTurn, type ChatTurnMessage } from '@/lib/chat/engine';
 
 const PRIMARY_MODEL = process.env.CLOUDFLARE_AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -101,6 +106,22 @@ export async function POST(req: NextRequest) {
       lastUserIndex >= 0 ? normalizedHistory[lastUserIndex].content : '';
     const priorMessages = lastUserIndex > 0 ? normalizedHistory.slice(0, lastUserIndex) : [];
 
+    // 3b. ADMIN DIRECT MUTATION FAST-PATH (Strictly verified admin only)
+    if (chatMode === 'admin') {
+      const directAction = parseDirectAdminAction(latestUserMessage);
+      if (directAction) {
+        const execRes = await executeAdminCopilotAction(directAction, supabaseAdmin);
+        const linkPart =
+          execRes.linkHref && execRes.linkLabel
+            ? `\n\n[${execRes.linkLabel}](${execRes.linkHref})`
+            : '';
+        return NextResponse.json({
+          reply: `${execRes.executed ? '✅' : '⚠️'} ${execRes.summary}${linkPart}`,
+          actionExecuted: execRes.executed,
+        });
+      }
+    }
+
     // 4. LOAD FULL LIVE SUPABASE DATASET (No arbitrary 5-item cap; includes featured & non-featured)
     const dataset = await loadLiveChatDataset(supabaseAdmin);
     const adminSummary =
@@ -129,6 +150,23 @@ export async function POST(req: NextRequest) {
             }
           : undefined,
     });
+
+    if (chatMode === 'admin') {
+      const { cleanReply, action } = extractAdminActionTag(result.reply);
+      if (action) {
+        const execRes = await executeAdminCopilotAction(action, supabaseAdmin);
+        const linkPart =
+          execRes.linkHref && execRes.linkLabel
+            ? ` ([${execRes.linkLabel}](${execRes.linkHref}))`
+            : '';
+        const statusLine = `\n\n${execRes.executed ? '✅' : '⚠️'} ${execRes.summary}${linkPart}`;
+        return NextResponse.json({
+          reply: `${cleanReply}${statusLine}`.trim(),
+          actionExecuted: execRes.executed,
+        });
+      }
+      return NextResponse.json({ reply: cleanReply, actionExecuted: false });
+    }
 
     return NextResponse.json({ reply: result.reply });
   } catch (err: unknown) {

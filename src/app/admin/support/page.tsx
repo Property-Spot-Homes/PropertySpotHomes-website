@@ -1,26 +1,26 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   LifeBuoy,
   Mail,
-  Phone,
-  MessageSquare,
   Clock,
   CheckCircle,
   AlertCircle,
   Trash2,
   XCircle,
+  Search,
+  RefreshCw,
+  ExternalLink,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Input, Select, Textarea } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
-import { createClient } from '@/utils/supabase/client';
 import { getGlobalSettings } from '@/lib/api/global-settings';
+import { OFFICIAL_SUPPORT_EMAIL } from '@/lib/constants/company';
 import {
   getSupportTickets,
-  createSupportTicket,
   updateSupportTicket,
   deleteSupportTicket,
   type SupportTicket,
@@ -55,55 +55,23 @@ export default function AdminSupportPage() {
   const { toast } = useToast();
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [contactInfo, setContactInfo] = useState({
-    phone: '+91 7219765947',
-    whatsapp: '+917219765947',
-    email: 'support@propertyspothomes.com',
-  });
-
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    priority: 'normal' as TicketPriority,
-    message: '',
-  });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | TicketStatus>('all');
+  const [supportEmail, setSupportEmail] = useState(OFFICIAL_SUPPORT_EMAIL);
 
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const supabase = createClient();
-      const [ticketsData, { data: authData }, settings] = await Promise.all([
+      const [ticketsData, settings] = await Promise.all([
         getSupportTickets(),
-        supabase.auth.getUser(),
         getGlobalSettings(),
       ]);
-
       setTickets(ticketsData);
-
-      if (authData?.user) {
-        setForm((prev) => ({
-          ...prev,
-          name:
-            prev.name ||
-            (authData.user.user_metadata?.full_name as string) ||
-            authData.user.email?.split('@')[0] ||
-            'Admin',
-          email: prev.email || authData.user.email || '',
-        }));
-      }
-
-      if (settings && Object.keys(settings).length > 0) {
-        setContactInfo({
-          phone: settings.contact_phone || '+91 7219765947',
-          whatsapp: settings.whatsapp_number || '+917219765947',
-          email: settings.contact_email || 'support@propertyspothomes.com',
-        });
+      if (settings?.support_email?.trim()) {
+        setSupportEmail(settings.support_email.trim());
       }
     } catch (err) {
-      console.error('Failed to load support data:', err);
+      console.error('Failed to load support tickets:', err);
     } finally {
       setIsLoading(false);
     }
@@ -112,42 +80,6 @@ export default function AdminSupportPage() {
   useEffect(() => {
     loadData();
   }, []);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    const res = await createSupportTicket({
-      name: form.name,
-      email: form.email,
-      subject: form.subject,
-      priority: form.priority,
-      message: form.message,
-    });
-
-    setIsSubmitting(false);
-
-    if (res.success && res.data) {
-      setTickets((prev) => [res.data!, ...prev]);
-      setForm((prev) => ({
-        ...prev,
-        subject: '',
-        priority: 'normal',
-        message: '',
-      }));
-      toast({
-        title: 'Ticket Submitted',
-        description: 'Your support ticket has been saved to Supabase.',
-        type: 'success',
-      });
-    } else {
-      toast({
-        title: 'Submission Failed',
-        description: res.error || 'Could not submit support ticket.',
-        type: 'error',
-      });
-    }
-  };
 
   const handleStatusChange = async (id: string, status: TicketStatus) => {
     setTickets((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
@@ -181,145 +113,123 @@ export default function AdminSupportPage() {
     }
   };
 
-  const cleanWhatsapp = contactInfo.whatsapp.replace(/[^0-9]/g, '');
+  const filteredTickets = tickets.filter((ticket) => {
+    if (statusFilter !== 'all' && ticket.status !== statusFilter) return false;
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      ticket.name.toLowerCase().includes(q) ||
+      ticket.email.toLowerCase().includes(q) ||
+      ticket.subject.toLowerCase().includes(q) ||
+      ticket.message.toLowerCase().includes(q)
+    );
+  });
+
+  const openCount = tickets.filter((t) => t.status === 'open').length;
+  const inProgressCount = tickets.filter((t) => t.status === 'in_progress').length;
+  const resolvedCount = tickets.filter((t) => t.status === 'resolved' || t.status === 'closed').length;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-20">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Contact Support &amp; Tickets</h1>
-        <p className="text-body text-sm mt-1">Submit technical requests and manage portal support tickets</p>
-      </div>
-
-      {/* Contact Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <a href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`} className="block">
-          <Card hoverEffect={true} className="p-5 text-center cursor-pointer border-2 border-transparent hover:border-brand-orange h-full">
-            <div className="w-12 h-12 bg-brand-orange/10 rounded-full flex items-center justify-center mx-auto mb-3">
-              <Phone className="w-6 h-6 text-brand-orange" />
-            </div>
-            <h3 className="font-bold text-ink text-sm">Call Helpline</h3>
-            <p className="text-xs text-body mt-1">{contactInfo.phone}</p>
-            <p className="text-[10px] text-muted mt-2">Mon-Sat 10am-7pm IST</p>
-          </Card>
-        </a>
-
-        <a
-          href={`https://wa.me/${cleanWhatsapp}?text=Hi%20Property%20Spot%20Support,%20I%20need%20assistance%20with%20the%20portal.`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block"
-        >
-          <Card hoverEffect={true} className="p-5 text-center cursor-pointer border-2 border-transparent hover:border-brand-orange h-full">
-            <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <MessageSquare className="w-6 h-6 text-emerald-600" />
-            </div>
-            <h3 className="font-bold text-ink text-sm">WhatsApp Support</h3>
-            <p className="text-xs text-body mt-1">Chat with us instantly</p>
-            <p className="text-[10px] text-muted mt-2">Average reply: 15 min</p>
-          </Card>
-        </a>
-
-        <a href={`mailto:${contactInfo.email}`} className="block">
-          <Card hoverEffect={true} className="p-5 text-center cursor-pointer border-2 border-transparent hover:border-brand-orange h-full">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <Mail className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-bold text-ink text-sm">Email</h3>
-            <p className="text-xs text-body mt-1">{contactInfo.email}</p>
-            <p className="text-[10px] text-muted mt-2">Response within 24h</p>
-          </Card>
-        </a>
-      </div>
-
-      {/* Submit Ticket Form */}
-      <Card hoverEffect={false} className="p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 bg-brand-orange/10 rounded-lg">
-            <LifeBuoy className="w-5 h-5 text-brand-orange" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-ink">Submit a Ticket</h2>
-            <p className="text-xs text-body">Describe your issue and track progress in the queue below</p>
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-ink">Support Tickets Queue</h1>
+          <p className="text-body text-sm mt-1">
+            View, prioritize, and update customer support tickets submitted by users. Support desk:{' '}
+            <a href={`mailto:${supportEmail}`} className="font-semibold text-brand-orange hover:underline">
+              {supportEmail}
+            </a>
+          </p>
         </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/support"
+            target="_blank"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-border bg-white text-ink hover:bg-surface transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            View User Support Page
+          </Link>
+          <Button type="button" variant="outline" size="sm" onClick={loadData} disabled={isLoading}>
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label="Your Name"
-              placeholder="Admin Name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-            />
-            <Input
-              label="Your Email"
-              type="email"
-              placeholder="admin@propertyspothomes.com"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              required
-            />
-          </div>
+      {/* Summary Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <Card hoverEffect={false} className="p-4">
+          <p className="text-xs font-semibold text-muted uppercase">Total Tickets</p>
+          <p className="text-2xl font-bold text-ink mt-1">{tickets.length}</p>
+        </Card>
+        <Card hoverEffect={false} className="p-4">
+          <p className="text-xs font-semibold text-amber-700 uppercase">Open</p>
+          <p className="text-2xl font-bold text-ink mt-1">{openCount}</p>
+        </Card>
+        <Card hoverEffect={false} className="p-4">
+          <p className="text-xs font-semibold text-blue-700 uppercase">In Progress</p>
+          <p className="text-2xl font-bold text-ink mt-1">{inProgressCount}</p>
+        </Card>
+        <Card hoverEffect={false} className="p-4">
+          <p className="text-xs font-semibold text-emerald-700 uppercase">Resolved / Closed</p>
+          <p className="text-2xl font-bold text-ink mt-1">{resolvedCount}</p>
+        </Card>
+      </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <Input
-                label="Subject"
-                placeholder="Brief summary of your issue"
-                value={form.subject}
-                onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                required
-              />
-            </div>
-            <Select
-              label="Priority"
-              value={form.priority}
-              onChange={(e) => setForm({ ...form, priority: e.target.value as TicketPriority })}
-              options={[
-                { label: 'Low', value: 'low' },
-                { label: 'Normal', value: 'normal' },
-                { label: 'High', value: 'high' },
-                { label: 'Urgent', value: 'urgent' },
-              ]}
-            />
-          </div>
-
-          <Textarea
-            label="Description"
-            placeholder="Please describe your issue in detail..."
-            rows={4}
-            value={form.message}
-            onChange={(e) => setForm({ ...form, message: e.target.value })}
-            required
+      {/* Search & Status Filters */}
+      <Card hoverEffect={false} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search by customer name, email, subject, or message..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full h-10 pl-9 pr-4 rounded-lg border border-border bg-surface text-sm text-ink focus:outline-none focus:border-brand-orange focus:bg-white transition-colors"
           />
-
-          <div className="pt-2 flex justify-end">
-            <Button variant="primary" type="submit" isLoading={isSubmitting}>
-              Submit Ticket
-            </Button>
-          </div>
-        </form>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(['all', 'open', 'in_progress', 'resolved', 'closed'] as const).map((status) => (
+            <button
+              key={status}
+              type="button"
+              onClick={() => setStatusFilter(status)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                statusFilter === status
+                  ? 'bg-brand-orange text-white shadow-sm'
+                  : 'bg-surface text-body hover:text-ink border border-border'
+              }`}
+            >
+              {status === 'all' ? 'All' : STATUS_BADGE_MAP[status].label}
+            </button>
+          ))}
+        </div>
       </Card>
 
-      {/* Support Tickets Management Queue */}
+      {/* Support Tickets Viewer */}
       <Card hoverEffect={false} className="p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-ink">Support Tickets Queue</h2>
+          <div className="flex items-center gap-2">
+            <LifeBuoy className="w-5 h-5 text-brand-orange" />
+            <h2 className="text-lg font-bold text-ink">Submitted Tickets</h2>
+          </div>
           <span className="text-xs text-muted font-medium">
-            {tickets.filter((t) => t.status === 'open' || t.status === 'in_progress').length} Active • {tickets.length} Total
+            Showing {filteredTickets.length} of {tickets.length}
           </span>
         </div>
 
         {isLoading ? (
           <div className="p-10 text-center text-muted text-sm">Loading tickets from Supabase...</div>
-        ) : tickets.length === 0 ? (
+        ) : filteredTickets.length === 0 ? (
           <div className="p-10 text-center bg-surface rounded-lg border border-border text-sm text-muted">
-            No support tickets submitted yet.
+            {tickets.length === 0
+              ? 'No customer support tickets submitted yet.'
+              : 'No tickets match your current search or filter.'}
           </div>
         ) : (
           <div className="space-y-4">
-            {tickets.map((ticket) => {
+            {filteredTickets.map((ticket) => {
               const badge = STATUS_BADGE_MAP[ticket.status] || STATUS_BADGE_MAP.open;
               return (
                 <div key={ticket.id} className="p-4 rounded-xl border border-border bg-surface/50 space-y-3">
@@ -344,7 +254,15 @@ export default function AdminSupportPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <a
+                        href={`mailto:${ticket.email}?subject=${encodeURIComponent(`Re: ${ticket.subject}`)}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-md border border-border bg-white text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        Reply
+                      </a>
+
                       <select
                         value={ticket.status}
                         onChange={(e) => handleStatusChange(ticket.id, e.target.value as TicketStatus)}

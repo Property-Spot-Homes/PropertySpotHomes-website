@@ -99,8 +99,11 @@ function UserProfileContent() {
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
+    if (requestedTab === 'support') {
+      router.replace('/support');
+      return;
+    }
     if (
-      requestedTab === 'support' ||
       requestedTab === 'enquiries' ||
       requestedTab === 'saved_properties' ||
       requestedTab === 'saved_searches' ||
@@ -110,7 +113,7 @@ function UserProfileContent() {
     } else if (requestedTab === null) {
       setActiveTab('profile');
     }
-  }, [searchParams]);
+  }, [searchParams, router]);
 
   useEffect(() => {
     const fetchSession = async () => {
@@ -820,7 +823,6 @@ function UserProfileContent() {
                 { id: 'saved_properties', name: `Saved (${savedProperties.length})`, icon: Heart },
                 { id: 'enquiries', name: `Enquiries (${enquiries.length})`, icon: MessageSquare },
                 { id: 'saved_searches', name: `Searches (${savedSearches.length})`, icon: Search },
-                { id: 'support', name: 'Help & Support', icon: LifeBuoy },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -836,6 +838,13 @@ function UserProfileContent() {
                   {item.name}
                 </button>
               ))}
+              <Link
+                href="/support"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full border shrink-0 transition-colors bg-white text-ink border-border hover:border-brand-orange"
+              >
+                <LifeBuoy className="w-3.5 h-3.5" />
+                Support
+              </Link>
             </div>
 
             {/* Left: Quick Links Sidebar (Desktop) */}
@@ -848,7 +857,6 @@ function UserProfileContent() {
                     { id: 'saved_properties', name: 'Saved Properties', icon: Heart, count: savedProperties.length },
                     { id: 'enquiries', name: 'My Enquiries', icon: MessageSquare, count: enquiries.length },
                     { id: 'saved_searches', name: 'Saved Searches', icon: Search, count: savedSearches.length },
-                    { id: 'support', name: 'Help & Support', icon: LifeBuoy, count: supportTickets.length > 0 ? supportTickets.length : null },
                   ].map((item) => (
                     <button
                       key={item.id}
@@ -876,6 +884,20 @@ function UserProfileContent() {
                       )}
                     </button>
                   ))}
+                  <Link
+                    href="/support"
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium rounded-xl transition-colors text-body hover:bg-surface hover:text-ink"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <LifeBuoy className="w-4 h-4 text-muted" />
+                      Help &amp; Support
+                    </span>
+                    {supportTickets.length > 0 && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface text-muted">
+                        {supportTickets.length}
+                      </span>
+                    )}
+                  </Link>
                 </nav>
               </Card>
             </div>

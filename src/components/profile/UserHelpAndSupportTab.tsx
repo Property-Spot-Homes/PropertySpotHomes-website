@@ -31,9 +31,9 @@ import {
 import { getVisibleFaqs, type FaqItem } from '@/lib/api/faqs';
 import { getGlobalSettings } from '@/lib/api/global-settings';
 import {
-  OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_OFFICE_ADDRESS,
   OFFICIAL_RERA_NUMBER,
+  OFFICIAL_SUPPORT_EMAIL,
   OFFICIAL_SUPPORT_PHONE,
 } from '@/lib/constants/company';
 
@@ -83,7 +83,7 @@ export function UserHelpAndSupportTab({
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>(null);
 
   const [contactPhone, setContactPhone] = useState(OFFICIAL_SUPPORT_PHONE);
-  const [contactEmail, setContactEmail] = useState(OFFICIAL_CONTACT_EMAIL);
+  const [contactEmail, setContactEmail] = useState(OFFICIAL_SUPPORT_EMAIL);
   const [officeAddress, setOfficeAddress] = useState(OFFICIAL_OFFICE_ADDRESS);
 
   const [subject, setSubject] = useState('');
@@ -101,7 +101,7 @@ export function UserHelpAndSupportTab({
         if (!mounted) return;
         setFaqs(faqRows.slice(0, 12));
         if (settings.contact_phone?.trim()) setContactPhone(settings.contact_phone.trim());
-        if (settings.contact_email?.trim()) setContactEmail(settings.contact_email.trim());
+        if (settings.support_email?.trim()) setContactEmail(settings.support_email.trim());
         if (settings.office_address?.trim()) setOfficeAddress(settings.office_address.trim());
       })
       .catch(() => {});

@@ -7,6 +7,7 @@ describe('getSafeInternalRedirect', () => {
     assert.equal(getSafeInternalRedirect('/profile'), '/profile');
     assert.equal(getSafeInternalRedirect('/admin/projects?tab=projects'), '/admin/projects?tab=projects');
     assert.equal(getSafeInternalRedirect('/properties-in-virar-west'), '/properties-in-virar-west');
+    assert.equal(getSafeInternalRedirect('/support'), '/support');
     assert.equal(getSafeInternalRedirect('/projects/sunteck-west-world?config=2%20BHK'), '/projects/sunteck-west-world?config=2%20BHK');
   });
 

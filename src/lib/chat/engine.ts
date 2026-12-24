@@ -1,4 +1,5 @@
 import { formatIndianMoney } from '../utils/format-indian.ts';
+import { formatAdminGuideForCopilot, searchAdminGuide } from '../data/admin-guide.ts';
 import { parseChatQuery } from './query-parser.ts';
 import {
   buildDeterministicPublicReply,
@@ -110,9 +111,23 @@ export function buildAdminOperationalContext(
     .map((b) => `• ${b.title} ([/blog/${b.slug}](/blog/${b.slug})) [${b.category}] (${b.published ? 'Published' : 'Draft'})`)
     .join('\n');
 
+  const ticketsSection = adminSummary.supportTickets
+    ? `\n• Support Tickets: Total=${adminSummary.supportTickets.total}, Open=${adminSummary.supportTickets.open}, In Progress=${adminSummary.supportTickets.inProgress}, Resolved/Closed=${adminSummary.supportTickets.resolved}` +
+      (adminSummary.supportTickets.recent.length > 0
+        ? `\n• Recent Support Tickets:\n${adminSummary.supportTickets.recent
+            .map((t) => `• "${t.subject}" by ${t.name} (${t.email}) [${t.status}, ${t.priority}] (ID: ${t.id})`)
+            .join('\n')}`
+        : '')
+    : '';
+
+  const settingsSection = adminSummary.siteSettings
+    ? `\n• Live Site Settings: User Website AI Chatbot=${adminSummary.siteSettings.aiChatbotEnabled ? 'Visible' : 'Hidden'} | Price Insights=${adminSummary.siteSettings.insightsEnabled ? 'Enabled' : 'Hidden'} | Support Email=${adminSummary.siteSettings.supportEmail} | Business Email=${adminSummary.siteSettings.contactEmail} | Phone=${adminSummary.siteSettings.contactPhone} | Hours=${adminSummary.siteSettings.businessHours}`
+    : '';
+
   return (
     `[LIVE SUPABASE ADMIN OPERATIONAL DATA]\n` +
-    `• Enquiries CRM: Total=${adminSummary.enquiries.total}, New=${adminSummary.enquiries.newLeads}, Site Visits=${adminSummary.enquiries.siteVisits}, Contacted=${adminSummary.enquiries.contacted}, Closed=${adminSummary.enquiries.closed}\n` +
+    `• Enquiries CRM: Total=${adminSummary.enquiries.total}, New=${adminSummary.enquiries.newLeads}, Site Visits=${adminSummary.enquiries.siteVisits}, Contacted=${adminSummary.enquiries.contacted}, Closed=${adminSummary.enquiries.closed}` +
+    `${ticketsSection}${settingsSection}\n` +
     `• Recent Enquiries:\n${recentLeadsText}\n\n` +
     `• Inventory Overview: Total Units=${adminSummary.inventory.totalProperties} (Published=${adminSummary.inventory.publishedProperties}, Drafts=${adminSummary.inventory.draftProperties}, Featured=${adminSummary.inventory.featuredProperties}, Non-Featured=${adminSummary.inventory.nonFeaturedProperties})\n` +
     `• Projects Overview: Total Projects=${adminSummary.inventory.totalProjects} (Published=${adminSummary.inventory.publishedProjects}, Draft=${adminSummary.inventory.draftProjects}, Featured=${adminSummary.inventory.featuredProjects}, Non-Featured=${adminSummary.inventory.nonFeaturedProjects})\n` +
@@ -120,7 +135,8 @@ export function buildAdminOperationalContext(
     `• Units by Configuration: ${configText || 'None'}\n` +
     `• Blogs: Total=${adminSummary.blogs.total} (Published=${adminSummary.blogs.published}, Drafts=${adminSummary.blogs.draft})\n\n` +
     `[ALL PROJECTS IN DATABASE (${dataset.projects.length})]:\n${projectLines}\n\n` +
-    `[ALL BLOG POSTS (${dataset.blogs.length})]:\n${blogLines}`
+    `[ALL BLOG POSTS (${dataset.blogs.length})]:\n${blogLines}\n\n` +
+    `[ADMIN OPERATIONS MANUAL & ROUTES]:\n${formatAdminGuideForCopilot()}`
   );
 }
 
@@ -193,6 +209,29 @@ export function buildDeterministicAdminReply(params: {
       lines +
       `\n\n[Manage Properties](/admin/properties) | [Manage Projects](/admin/projects)`
     );
+  }
+
+  // Check Admin Guide lookup queries before full inventory dump
+  if (
+    /\b(how to|how do i|guide|help|where can i|steps|workflow|extract coordinates|short link|whatsapp|support ticket|chatbot toggle|copilot|rera)\b/i.test(
+      query.rawMessage
+    )
+  ) {
+    const matchedSections = searchAdminGuide(query.rawMessage);
+    if (matchedSections.length > 0) {
+      const topArticles = matchedSections.flatMap((s) => s.articles).slice(0, 3);
+      return (
+        `📖 **Admin Guide Reference:**\n\n` +
+        topArticles
+          .map(
+            (art) =>
+              `**${art.title}** ([${art.adminRouteLabel}](${art.adminRoute}))\n` +
+              art.steps.map((s, idx) => `${idx + 1}. ${s}`).join('\n')
+          )
+          .join('\n\n') +
+        `\n\n[Open Full Admin Guide](/admin/help)`
+      );
+    }
   }
 
   // Full admin inventory health summary
@@ -282,17 +321,26 @@ export async function executeGroundedChatTurn(params: {
 
   const systemPrompt =
     mode === 'admin' && adminSummary
-      ? `You are Property Spot Admin Operations Copilot for Property Spot Homes (propertyspothomes.com).\n` +
+      ? `You are Property Brain Copilot for Property Spot Homes (propertyspothomes.com).\n` +
         `Assisting authenticated admin: ${userName}.\n\n` +
         `${buildAdminOperationalContext(adminSummary, dataset)}${exactEmiHint}\n\n` +
         `${inventoryContext ? `${inventoryContext}\n\n` : ''}` +
         `${knowledgeContext}\n\n` +
+        `SUPPORTED DIRECT DATABASE ACTIONS (emit AT MOST ONE [ADMIN_ACTION:{...}] tag at the very end ONLY when the admin explicitly asks you to make a change):\n` +
+        `- Toggle user-facing AI bot: [ADMIN_ACTION:{"type":"toggle_user_chatbot","enabled":false}]\n` +
+        `- Toggle Price Insights visibility: [ADMIN_ACTION:{"type":"toggle_insights_section","enabled":true}]\n` +
+        `- Update settings (ai_greeting, contact_phone, whatsapp_number, contact_email, support_email, office_address, business_hours, hero_stat_localities, hero_stat_properties): [ADMIN_ACTION:{"type":"update_global_setting","key":"support_email","value":"support@propertyspothomes.com"}]\n` +
+        `- Update lead status (new|contracted|site_visit_scheduled|closed|spam): [ADMIN_ACTION:{"type":"update_enquiry_status","target":"Customer Name or ID","status":"contacted"}]\n` +
+        `- Update support ticket (status: open|in_progress|resolved|closed, priority: low|normal|high|urgent): [ADMIN_ACTION:{"type":"update_support_ticket","target":"Subject or ID","status":"resolved"}]\n` +
+        `- Publish/feature project: [ADMIN_ACTION:{"type":"update_project_flags","target":"Project Name","is_published":true,"is_featured":false}]\n` +
+        `- Publish/feature unit: [ADMIN_ACTION:{"type":"update_property_flags","target":"Unit Title","status":"published"}]\n` +
+        `- Create draft blog post: [ADMIN_ACTION:{"type":"create_blog_draft","title":"...","category":"...","excerpt":"...","content":"<p>...</p>"}]\n\n` +
         `STRICT GROUNDING RULES:\n` +
         `1. Report EXACT counts and project/unit breakdowns directly from the live operational metrics and database query results above. Do NOT omit non-featured projects or properties; whenever mentioning featured vs non-featured breakdowns, explicitly name any non-featured project(s) cleanly.\n` +
         `2. When Exact Total Matching Units > 0, list EVERY matching unit or project from the query results (include Featured and Non-Featured equally; never stop at 3-5 examples when more match).\n` +
         `3. If Exact Total Matching Units is 0 for an inventory filter query, clearly state that 0 listings match and do NOT invent or substitute other listings as matching.\n` +
         `4. Never invent property names, slugs, prices, RERA numbers, lead counts, or customer names. Quote EMI numbers verbatim.\n` +
-        `5. Never print or echo internal bracket section headers verbatim in your reply. Include helpful dashboard links like [Manage Properties](/admin/properties), [Manage Projects](/admin/projects), [Enquiries](/admin/enquiries), [Users Directory](/admin/users), [Blog Admin](/admin/blog).`
+        `5. Only emit [ADMIN_ACTION:{...}] when the admin explicitly asks to update/create/toggle something; never delete records via action tags. Never print bracket section headers verbatim. Include helpful dashboard links like [Manage Properties](/admin/properties), [Manage Projects](/admin/projects), [Enquiries](/admin/enquiries), [Support Tickets](/admin/support), [Users Directory](/admin/users), [Pages](/admin/pages), [Site Settings](/admin/site-settings), [Blog Admin](/admin/blog), [Admin Guide](/admin/help).`
       : `You are Property Spot AI, the helpful real estate assistant for Property Spot Homes (propertyspothomes.com).\n` +
         `User Name: ${userName}\n\n` +
         `${inventoryContext}${exactEmiHint}\n\n` +

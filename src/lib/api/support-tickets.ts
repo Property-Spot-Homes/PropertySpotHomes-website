@@ -160,6 +160,7 @@ export async function createSupportTicket(input: {
     }
 
     revalidatePath('/admin/support');
+    revalidatePath('/support');
     revalidatePath('/profile');
     return { success: true, data: data as SupportTicket };
   } catch (err: any) {
@@ -192,6 +193,7 @@ export async function updateSupportTicket(
     }
 
     revalidatePath('/admin/support');
+    revalidatePath('/support');
     revalidatePath('/profile');
     return { success: true };
   } catch (err: any) {
@@ -216,6 +218,7 @@ export async function deleteSupportTicket(id: string): Promise<{ success: boolea
     }
 
     revalidatePath('/admin/support');
+    revalidatePath('/support');
     revalidatePath('/profile');
     return { success: true };
   } catch (err: any) {

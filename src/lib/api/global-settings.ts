@@ -99,6 +99,7 @@ export async function updateSettings(updates: Partial<GlobalSettings>): Promise<
     revalidatePath('/careers');
     revalidatePath('/about');
     revalidatePath('/help');
+    revalidatePath('/support');
     revalidatePath('/property/[slug]', 'page');
     revalidatePath('/admin/site-settings');
     revalidatePath('/admin/pages');
