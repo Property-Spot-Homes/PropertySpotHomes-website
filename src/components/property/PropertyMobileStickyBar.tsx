@@ -3,6 +3,7 @@
 import React from 'react';
 import { MessageSquare, Phone } from 'lucide-react';
 import { useAuthSession } from '@/components/auth/AuthModalProvider';
+import { GA_EVENTS, trackEvent } from '@/lib/analytics';
 
 interface PropertyMobileStickyBarProps {
   propertyTitle: string;
@@ -33,6 +34,12 @@ export function PropertyMobileStickyBar({
           href={`https://wa.me/917219765947?text=${encodeURIComponent(`Hi, I am interested in ${propertyTitle} listed on Property Spot Homes.`)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() =>
+            trackEvent(GA_EVENTS.WHATSAPP_CLICK, {
+              source: 'property_sticky_bar',
+              property_title: propertyTitle,
+            })
+          }
           className="min-h-[44px] h-11 px-3.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:bg-emerald-800 transition-colors"
         >
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
@@ -41,6 +48,12 @@ export function PropertyMobileStickyBar({
 
         <a
           href="tel:+917219765947"
+          onClick={() =>
+            trackEvent(GA_EVENTS.CALL_CLICK, {
+              source: 'property_sticky_bar',
+              property_title: propertyTitle,
+            })
+          }
           className="min-h-[44px] h-11 px-4 rounded-lg bg-brand-orange text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />

@@ -8,6 +8,7 @@ export const GA_EVENTS = {
   CALL_CLICK: 'call_click',
   FORM_SUBMIT_PRICE: 'form_submission_price',
   FORM_SUBMIT_VISIT: 'form_submission_visit',
+  FORM_SUBMIT_CONTACT: 'form_submission_contact',
 } as const;
 
 export type GAEventName = (typeof GA_EVENTS)[keyof typeof GA_EVENTS];

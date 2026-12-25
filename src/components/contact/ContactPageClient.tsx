@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import Logo from '@/components/ui/Logo';
 import { createEnquiry } from '@/lib/api/enquiries';
+import { GA_EVENTS, trackEvent } from '@/lib/analytics';
 import { createClient } from '@/utils/supabase/client';
 import { toIndianMobile10 } from '@/lib/utils/phone';
 import type { ContactPageData } from '@/lib/types/cms-pages';
@@ -109,6 +110,10 @@ export function ContactPageClient({
       setIsSubmitting(false);
 
       if (result.success) {
+        trackEvent(GA_EVENTS.FORM_SUBMIT_CONTACT, {
+          source: 'contact_page',
+          role,
+        });
         setIsSubmitted(true);
         toast({
           title: data.successTitle || 'Message Sent!',
@@ -180,6 +185,7 @@ export function ContactPageClient({
                     <p className="text-body mt-1">
                       <a
                         href={`tel:${data.contactPhone.replace(/\s+/g, '')}`}
+                        onClick={() => trackEvent(GA_EVENTS.CALL_CLICK, { source: 'contact_page' })}
                         className="hover:text-brand-orange transition-colors"
                       >
                         {data.contactPhone}
