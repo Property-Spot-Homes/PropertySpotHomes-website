@@ -30,6 +30,7 @@ import {
 } from '@/lib/api/blog';
 import { uploadFileToR2 } from '@/lib/upload/client-upload';
 import { slugify } from '@/lib/utils/media-naming';
+import { parseKeywordsInput } from '@/lib/seo/blog-seo';
 
 const CATEGORIES = [
   'Real Estate Guide',
@@ -71,11 +72,15 @@ export default function AdminBlogPage() {
     slug: '',
     excerpt: '',
     cover_image: '',
+    cover_image_alt: '',
     category: 'Real Estate Guide',
     read_time: 5,
     author: 'Property Spot Team',
     content: '',
+    seo_title: '',
     meta_description: '',
+    focus_keyword: '',
+    secondary_keywords_input: '',
     tagsInput: '',
     published: true,
   });
@@ -115,11 +120,15 @@ export default function AdminBlogPage() {
       slug: '',
       excerpt: '',
       cover_image: '',
+      cover_image_alt: '',
       category: 'Real Estate Guide',
       read_time: 5,
       author: 'Property Spot Team',
       content: '',
+      seo_title: '',
       meta_description: '',
+      focus_keyword: '',
+      secondary_keywords_input: '',
       tagsInput: '',
       published: true,
     });
@@ -133,11 +142,15 @@ export default function AdminBlogPage() {
       slug: post.slug,
       excerpt: post.excerpt || '',
       cover_image: post.cover_image || '',
+      cover_image_alt: post.cover_image_alt || '',
       category: post.category || 'Real Estate Guide',
       read_time: post.read_time || 5,
       author: post.author || 'Property Spot Team',
       content: post.content || '',
+      seo_title: post.seo_title || '',
       meta_description: post.meta_description || '',
+      focus_keyword: post.focus_keyword || '',
+      secondary_keywords_input: (post.secondary_keywords || []).join(', '),
       tagsInput: (post.tags || []).join(', '),
       published: Boolean(post.published),
     });
@@ -196,17 +209,23 @@ export default function AdminBlogPage() {
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const parsedSecondaryKeywords = parseKeywordsInput(form.secondary_keywords_input);
+
     const res = await upsertPost({
       id: editingPost?.id,
       title: form.title,
       slug: form.slug || slugify(form.title),
       excerpt: form.excerpt,
       cover_image: form.cover_image,
+      cover_image_alt: form.cover_image_alt,
       category: form.category,
       read_time: Number(form.read_time) || 5,
       author: form.author,
       content: form.content,
+      seo_title: form.seo_title,
       meta_description: form.meta_description,
+      focus_keyword: form.focus_keyword,
+      secondary_keywords: parsedSecondaryKeywords,
       tags: parsedTags,
       published: form.published,
     });
@@ -242,10 +261,14 @@ export default function AdminBlogPage() {
       content: post.content,
       excerpt: post.excerpt || '',
       cover_image: post.cover_image || '',
+      cover_image_alt: post.cover_image_alt || '',
       category: post.category,
       read_time: post.read_time,
       author: post.author,
+      seo_title: post.seo_title || '',
       meta_description: post.meta_description || '',
+      focus_keyword: post.focus_keyword || '',
+      secondary_keywords: post.secondary_keywords || [],
       tags: post.tags,
       published: nextPub,
     });
@@ -607,12 +630,56 @@ export default function AdminBlogPage() {
             onChange={(e) => setForm({ ...form, tagsInput: e.target.value })}
           />
 
-          <Input
-            label="SEO Meta Description (Optional)"
-            placeholder="Search engine summary..."
-            value={form.meta_description}
-            onChange={(e) => setForm({ ...form, meta_description: e.target.value })}
-          />
+          <div className="p-4 rounded-xl border border-border bg-surface/50 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink">
+                On-Page SEO Settings
+              </span>
+              {editingPost && form.slug.trim() !== editingPost.slug && (
+                <span className="text-[11px] font-medium text-brand-orange">
+                  Slug changed: 301 redirect auto-created
+                </span>
+              )}
+            </div>
+
+            <Input
+              label={`SEO Title (Optional${form.seo_title ? ` · ${form.seo_title.length}/60` : ''})`}
+              placeholder={`${form.title || 'Article Title'} | Property Spot Homes Blog`}
+              value={form.seo_title}
+              onChange={(e) => setForm({ ...form, seo_title: e.target.value })}
+            />
+
+            <Input
+              label={`SEO Meta Description (Optional${form.meta_description ? ` · ${form.meta_description.length}/160` : ''})`}
+              placeholder="Search engine summary..."
+              value={form.meta_description}
+              onChange={(e) => setForm({ ...form, meta_description: e.target.value })}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Focus Keyword (Optional)"
+                placeholder="e.g. 2 bhk flats in virar west"
+                value={form.focus_keyword}
+                onChange={(e) => setForm({ ...form, focus_keyword: e.target.value })}
+              />
+              <Input
+                label="Cover Image Alt Text (Optional)"
+                placeholder={form.title || 'Descriptive image alt text...'}
+                value={form.cover_image_alt}
+                onChange={(e) => setForm({ ...form, cover_image_alt: e.target.value })}
+              />
+            </div>
+
+            <Input
+              label="Secondary Keywords (comma separated)"
+              placeholder="e.g. vasai virar property, maharera approved flats"
+              value={form.secondary_keywords_input}
+              onChange={(e) =>
+                setForm({ ...form, secondary_keywords_input: e.target.value })
+              }
+            />
+          </div>
 
           <label className="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-surface/60 cursor-pointer">
             <input

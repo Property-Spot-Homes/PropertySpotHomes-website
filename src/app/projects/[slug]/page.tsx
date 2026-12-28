@@ -67,5 +67,76 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  return <ProjectDetailClient project={project} />;
+  const canonicalUrl = `https://propertyspothomes.com/projects/${project.slug}`;
+  const projectJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'RealEstateListing',
+        name: project.name,
+        url: canonicalUrl,
+        image: project.effective_media.coverImage
+          ? [project.effective_media.coverImage]
+          : undefined,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: project.locality_name,
+          addressRegion: 'Maharashtra',
+          addressCountry: 'IN',
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://propertyspothomes.com',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Buy',
+            item: 'https://propertyspothomes.com/buy',
+          },
+          ...(project.locality_slug
+            ? [
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: project.locality_name,
+                  item: `https://propertyspothomes.com/properties-in-${project.locality_slug}`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 4,
+                  name: project.name,
+                  item: canonicalUrl,
+                },
+              ]
+            : [
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: project.name,
+                  item: canonicalUrl,
+                },
+              ]),
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(projectJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
+      <ProjectDetailClient project={project} />
+    </>
+  );
 }

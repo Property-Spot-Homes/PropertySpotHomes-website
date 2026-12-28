@@ -9,6 +9,53 @@ export async function updateSession(request: NextRequest) {
   });
 
   const pathname = request.nextUrl.pathname;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  // Serve literal HTTP 301 redirects for renamed blog slugs (published posts only)
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    pathname.startsWith('/blog/') &&
+    supabaseUrl &&
+    supabaseKey
+  ) {
+    const rawSegment = pathname.slice('/blog/'.length).replace(/\/+$/, '');
+    let decodedSlug = rawSegment;
+    try {
+      decodedSlug = decodeURIComponent(rawSegment);
+    } catch {
+      decodedSlug = rawSegment;
+    }
+
+    if (decodedSlug && !decodedSlug.includes('/')) {
+      try {
+        const lookupUrl = `${supabaseUrl}/rest/v1/blog_slug_redirects?select=new_slug,blog_posts!inner(published)&old_slug=eq.${encodeURIComponent(decodedSlug)}&blog_posts.published=eq.true&limit=1`;
+        const redirectRes = await fetch(lookupUrl, {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+          },
+          signal: AbortSignal.timeout(1500),
+          cache: 'no-store',
+        });
+
+        if (redirectRes.ok) {
+          const rows = (await redirectRes.json()) as Array<{ new_slug?: string }>;
+          const targetSlug = rows?.[0]?.new_slug?.trim();
+          if (targetSlug && targetSlug !== decodedSlug) {
+            const targetUrl = request.nextUrl.clone();
+            targetUrl.pathname = `/blog/${targetSlug}`;
+            return NextResponse.redirect(targetUrl, 301);
+          }
+        }
+      } catch {
+        // Non-blocking fallback: continue to RSC /blog/[slug] handler
+      }
+    }
+  }
+
   const isAccessingAdmin = pathname.startsWith('/admin');
   const isAccessingAdminApi = pathname.startsWith('/api/admin');
   const hasSupabaseAuthCookie = request.cookies
@@ -20,11 +67,6 @@ export async function updateSession(request: NextRequest) {
   if (!isAccessingAdmin && !isAccessingAdminApi && !hasSupabaseAuthCookie) {
     return supabaseResponse;
   }
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
     return supabaseResponse;

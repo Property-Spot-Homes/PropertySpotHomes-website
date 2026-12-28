@@ -41,12 +41,16 @@ export type Database = {
           category: string
           content: string
           cover_image: string | null
+          cover_image_alt: string | null
           created_at: string
           excerpt: string | null
+          focus_keyword: string | null
           id: string
           meta_description: string | null
           published: boolean
           read_time: number
+          secondary_keywords: string[]
+          seo_title: string | null
           slug: string
           tags: string[]
           title: string
@@ -57,12 +61,16 @@ export type Database = {
           category?: string
           content: string
           cover_image?: string | null
+          cover_image_alt?: string | null
           created_at?: string
           excerpt?: string | null
+          focus_keyword?: string | null
           id?: string
           meta_description?: string | null
           published?: boolean
           read_time?: number
+          secondary_keywords?: string[]
+          seo_title?: string | null
           slug: string
           tags?: string[]
           title: string
@@ -73,15 +81,46 @@ export type Database = {
           category?: string
           content?: string
           cover_image?: string | null
+          cover_image_alt?: string | null
           created_at?: string
           excerpt?: string | null
+          focus_keyword?: string | null
           id?: string
           meta_description?: string | null
           published?: boolean
           read_time?: number
+          secondary_keywords?: string[]
+          seo_title?: string | null
           slug?: string
           tags?: string[]
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      blog_slug_redirects: {
+        Row: {
+          created_at: string
+          id: string
+          new_slug: string
+          old_slug: string
+          post_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          new_slug: string
+          old_slug: string
+          post_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          new_slug?: string
+          old_slug?: string
+          post_id?: string | null
           updated_at?: string
         }
         Relationships: []

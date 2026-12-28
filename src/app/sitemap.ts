@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getLocalities().catch(() => []),
     getInsightLocalityTabs().catch(() => []),
     getInsightsConfig().catch(() => null),
-    getPublishedPosts(100).catch(() => []),
+    getPublishedPosts().catch(() => []),
   ]);
 
   const { properties } = propertiesResult;

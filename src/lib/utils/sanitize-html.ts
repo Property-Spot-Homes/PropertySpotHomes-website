@@ -40,12 +40,18 @@ export function isSafeHtmlUrl(rawUrl: string): boolean {
   }
 }
 
-function sanitizeAttributes(tag: string, rawAttrs: string): string {
+function sanitizeAttributes(
+  tag: string,
+  rawAttrs: string,
+  fallbackImageAlt?: string
+): string {
   const attrs: string[] = [];
   const attrRegex = /([a-zA-Z0-9:-]+)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
   let match: RegExpExecArray | null;
 
   let hasTargetBlank = false;
+  let hasImageSrc = false;
+  let hasImageAlt = false;
 
   while ((match = attrRegex.exec(rawAttrs)) !== null) {
     const name = match[1].toLowerCase();
@@ -77,8 +83,10 @@ function sanitizeAttributes(tag: string, rawAttrs: string): string {
 
     if (tag === 'img') {
       if (name === 'src' && isSafeHtmlUrl(val)) {
+        hasImageSrc = true;
         attrs.push(`src="${val.replace(/"/g, '&quot;')}"`);
       } else if (name === 'alt') {
+        hasImageAlt = true;
         attrs.push(`alt="${val.replace(/"/g, '&quot;')}"`);
       } else if (name === 'title' && val) {
         attrs.push(`title="${val.replace(/"/g, '&quot;')}"`);
@@ -101,10 +109,14 @@ function sanitizeAttributes(tag: string, rawAttrs: string): string {
     attrs.push('rel="noopener noreferrer"');
   }
 
+  if (tag === 'img' && hasImageSrc && !hasImageAlt && fallbackImageAlt?.trim()) {
+    attrs.push(`alt="${fallbackImageAlt.trim().replace(/"/g, '&quot;')}"`);
+  }
+
   return attrs.length > 0 ? ` ${attrs.join(' ')}` : '';
 }
 
-export function sanitizeBlogHtml(html: string): string {
+export function sanitizeBlogHtml(html: string, fallbackImageAlt?: string): string {
   if (!html || typeof html !== 'string') return '';
 
   // 1. Strip HTML comments (prevents conditional/tag-smuggling tricks)
@@ -129,7 +141,7 @@ export function sanitizeBlogHtml(html: string): string {
     if (slash) {
       return tag === 'br' || tag === 'hr' || tag === 'img' ? '' : `</${tag}>`;
     }
-    const cleanAttrs = sanitizeAttributes(tag, String(rawAttrs || ''));
+    const cleanAttrs = sanitizeAttributes(tag, String(rawAttrs || ''), fallbackImageAlt);
     return `<${tag}${cleanAttrs}>`;
   });
 

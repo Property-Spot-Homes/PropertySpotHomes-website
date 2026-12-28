@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
+import { buildShareMetadata } from '@/lib/seo/metadata';
 import { HeroSection } from '@/components/home/HeroSection';
 import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
 import { LocalityGrid } from '@/components/home/LocalityGrid';
@@ -19,6 +21,15 @@ import { getPublishedPosts } from '@/lib/api/blog';
 import { getSocialVideos } from '@/lib/api/social-videos';
 
 export const revalidate = 300;
+
+export const metadata: Metadata = buildShareMetadata({
+  title: 'Property Spot Homes',
+  description:
+    'Discover properties for buy and rent across Naigaon, Vasai, Virar, Nalasopara, and Andheri corridor. Verified listings, direct lead connection, zero hassle.',
+  path: '/',
+  keywords: ['Property Spot', 'Real Estate Virar', 'Flats in Naigaon', 'Flats in Vasai', 'Mumbai Western Suburbs'],
+  imageAlt: 'Property Spot Homes Private Limited',
+});
 
 function PriceInsightsSectionFallback() {
   return (

@@ -9,9 +9,13 @@ export const metadata: Metadata = {
   title: 'Rent Property in Mumbai Western Suburbs | Property Spot Homes',
   description:
     'Find verified flats for rent in Virar, Vasai, Nalasopara, Naigaon, and Andheri. No brokerage, verified landlords, immediate possession available.',
+  alternates: {
+    canonical: 'https://propertyspothomes.com/rent',
+  },
   openGraph: {
     title: 'Rent Property in Mumbai Western Suburbs | Property Spot Homes',
     description: 'Verified rental properties across the Palghar–Andheri corridor.',
+    url: 'https://propertyspothomes.com/rent',
     images: [{ url: 'https://propertyspothomes.com/og-default.jpg', width: 1200, height: 630 }],
     type: 'website',
   },

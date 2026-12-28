@@ -1,13 +1,14 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Calendar, Clock, ChevronLeft, Share2, Facebook, Twitter, Linkedin } from 'lucide-react';
-import { getPostBySlug, getPublishedPosts } from '@/lib/api/blog';
+import { Calendar, Clock, ChevronLeft, ChevronRight, Share2, Facebook, Twitter, Linkedin } from 'lucide-react';
+import { getPostBySlug, getPublishedPosts, resolveBlogSlugRedirect } from '@/lib/api/blog';
 import { getProperties } from '@/lib/api/properties';
 import { Badge } from '@/components/ui/Badge';
 import { isConfiguredNextImageSrc } from '@/lib/utils/property-gallery';
 import { sanitizeBlogHtml } from '@/lib/utils/sanitize-html';
+import { buildBlogPostJsonLd, resolveBlogSeoFields } from '@/lib/seo/blog-seo';
 import type { Metadata } from 'next';
 
 export const revalidate = 3600;
@@ -20,26 +21,39 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
-  if (!post) return { title: 'Article Not Found | Property Spot Homes Blog' };
+  if (!post) {
+    return {
+      title: 'Article Not Found | Property Spot Homes Blog',
+      robots: { index: false, follow: false },
+    };
+  }
 
-  const ogImageUrl = post.cover_image || 'https://propertyspothomes.com/og-default.jpg';
+  const seo = resolveBlogSeoFields(post);
 
   return {
-    title: `${post.title} | Property Spot Homes Blog`,
-    description: post.meta_description || post.excerpt || `Read ${post.title} on the Property Spot Homes Blog.`,
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    ...(seo.keywords.length > 0 ? { keywords: seo.keywords } : {}),
+    alternates: {
+      canonical: seo.canonicalUrl,
+    },
     openGraph: {
-      title: post.title,
-      description: post.meta_description || post.excerpt || '',
-      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: post.title }],
+      title: seo.ogTitle,
+      description: seo.metaDescription,
+      url: seo.canonicalUrl,
+      siteName: 'Property Spot Homes',
+      locale: 'en_IN',
+      images: [{ url: seo.imageUrl, width: 1200, height: 630, alt: seo.imageAlt }],
       type: 'article',
       publishedTime: post.created_at,
+      modifiedTime: post.updated_at || post.created_at,
       authors: [post.author || 'Property Spot Homes Editorial'],
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
-      description: post.meta_description || post.excerpt || '',
-      images: [ogImageUrl],
+      title: seo.ogTitle,
+      description: seo.metaDescription,
+      images: [seo.imageUrl],
     },
   };
 }
@@ -70,18 +84,45 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   ]);
 
   if (!post) {
+    const redirectedSlug = await resolveBlogSlugRedirect(slug);
+    if (redirectedSlug && redirectedSlug !== slug) {
+      permanentRedirect(`/blog/${redirectedSlug}`);
+    }
     notFound();
   }
 
   const relatedPosts = recentPosts.filter((p) => p.id !== post.id).slice(0, 2);
   const coverUrl = resolveBlogCoverUrl(post.cover_image);
+  const seo = resolveBlogSeoFields(post);
+  const articleJsonLd = buildBlogPostJsonLd({
+    ...post,
+    resolvedCoverUrl: coverUrl,
+  });
   const hasHtmlTags = /<\/?[a-z][\s\S]*>/i.test(post.content);
 
   return (
     <div className="min-h-screen bg-surface pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       {/* Hero Header */}
       <section className="bg-ink text-white pt-32 pb-32 px-4 relative">
         <div className="max-w-4xl mx-auto">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-gray-400 mb-6">
+            <Link href="/" className="hover:text-brand-orange transition-colors">
+              Home
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-600" aria-hidden="true" />
+            <Link href="/blog" className="inline-flex items-center hover:text-brand-orange transition-colors">
+              Blog
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-600" aria-hidden="true" />
+            <span className="text-gray-300 line-clamp-1">{post.title}</span>
+          </nav>
+
           <Link
             href="/blog"
             className="inline-flex items-center text-sm text-gray-400 hover:text-brand-orange transition-colors mb-8"
@@ -120,7 +161,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="relative aspect-video w-full rounded-2xl overflow-hidden shadow-2xl mb-12 border border-border bg-white">
           <Image
             src={coverUrl}
-            alt={post.title}
+            alt={seo.imageAlt}
             fill
             sizes="(max-width: 1024px) 100vw, 896px"
             unoptimized={!isConfiguredNextImageSrc(coverUrl)}
@@ -185,7 +226,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </p>
             )}
             {hasHtmlTags ? (
-              <div dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(post.content) }} />
+              <div dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(post.content, seo.imageAlt) }} />
             ) : (
               <div className="space-y-4 whitespace-pre-line leading-relaxed">
                 {post.content}

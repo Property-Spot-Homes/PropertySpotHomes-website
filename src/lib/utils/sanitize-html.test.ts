@@ -36,4 +36,13 @@ describe('sanitizeBlogHtml', () => {
     const out = sanitizeBlogHtml('<a href="javascript:alert(1)">Click</a>');
     assert.equal(out, '<a>Click</a>');
   });
+
+  it('adds fallback alt text to inline img elements when alt is omitted and fallback is provided', () => {
+    const out = sanitizeBlogHtml(
+      '<img src="https://example.com/photo.jpg"><img src="https://example.com/ok.jpg" alt="Existing">',
+      'Virar West Corridor View'
+    );
+    assert.ok(out.includes('<img src="https://example.com/photo.jpg" alt="Virar West Corridor View">'));
+    assert.ok(out.includes('<img src="https://example.com/ok.jpg" alt="Existing">'));
+  });
 });

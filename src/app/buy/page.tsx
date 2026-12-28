@@ -9,9 +9,13 @@ export const metadata: Metadata = {
   title: 'Buy Property in Mumbai Western Suburbs | Property Spot Homes',
   description:
     'Find verified flats for sale in Virar, Vasai, Nalasopara, Naigaon, Bhayandar, Borivali, and Andheri. Verified developer projects and MahaRERA details.',
+  alternates: {
+    canonical: 'https://propertyspothomes.com/buy',
+  },
   openGraph: {
     title: 'Buy Property in Mumbai Western Suburbs | Property Spot Homes',
     description: 'Verified flats for sale across Palghar–Andheri corridor. Direct builder connections.',
+    url: 'https://propertyspothomes.com/buy',
     images: [{ url: 'https://propertyspothomes.com/og-default.jpg', width: 1200, height: 630 }],
     type: 'website',
   },
