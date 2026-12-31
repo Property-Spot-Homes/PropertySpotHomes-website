@@ -9,6 +9,7 @@ import { MessageSquare, Phone, Send, CheckCircle2, ShieldCheck, Mail, CheckSquar
 import { createEnquiry } from '@/lib/api/enquiries';
 import { createClient } from '@/utils/supabase/client';
 import { toIndianMobile10 } from '@/lib/utils/phone';
+import { formatEnquiryMessageWithPrefix } from '@/lib/utils/enquiry-gate';
 import { trackEvent, GA_EVENTS } from '@/lib/analytics';
 
 interface LeadContactFormProps {
@@ -19,6 +20,9 @@ interface LeadContactFormProps {
   initialConfiguration?: string | null;
   configurationOptions?: string[];
   compact?: boolean;
+  messagePrefix?: string;
+  hideQuickContact?: boolean;
+  submitLabel?: string;
   onSuccess?: () => void;
   redirectToThankYou?: boolean;
 }
@@ -31,6 +35,9 @@ export function LeadContactForm({
   initialConfiguration,
   configurationOptions,
   compact = false,
+  messagePrefix,
+  hideQuickContact = false,
+  submitLabel = 'Schedule Site Visit / Callback',
   onSuccess,
   redirectToThankYou = false,
 }: LeadContactFormProps) {
@@ -121,11 +128,13 @@ export function LeadContactForm({
     setIsSubmitting(true);
 
     try {
+      const formattedMessage = formatEnquiryMessageWithPrefix(messagePrefix, message);
+
       const result = await createEnquiry({
         name: name.trim(),
         mobile: cleanMobile,
         email: email.trim() || undefined,
-        message: message.trim() || undefined,
+        message: formattedMessage,
         property_id: isValidUUID(propertyId) ? propertyId : null,
         project_id: isValidUUID(projectId) ? projectId : null,
         configuration: selectedConfig.trim() || null,
@@ -359,34 +368,38 @@ export function LeadContactForm({
           disabled={isSubmitting}
         >
           <Send className="mr-1.5 h-4 w-4" />
-          {isSubmitting ? 'Sending Request...' : 'Schedule Site Visit / Callback'}
+          {isSubmitting ? 'Sending Request...' : submitLabel}
         </Button>
       </form>
 
-      {/* Quick instant action buttons */}
-      <div className="pt-2 border-t border-border flex items-center gap-2">
-        <button
-          type="button"
-          onClick={handleWhatsApp}
-          className="flex-1 h-10 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-        >
-          <MessageSquare className="h-4 w-4" />
-          <span>WhatsApp</span>
-        </button>
+      {!hideQuickContact && (
+        <>
+          {/* Quick instant action buttons */}
+          <div className="pt-2 border-t border-border flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleWhatsApp}
+              className="flex-1 h-10 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+            >
+              <MessageSquare className="h-4 w-4" />
+              <span>WhatsApp</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={handleCall}
-          className="flex-1 h-10 px-3 rounded-lg border border-border hover:bg-surface text-ink text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-        >
-          <Phone className="h-4 w-4 text-brand-orange" />
-          <span>Call Us</span>
-        </button>
-      </div>
+            <button
+              type="button"
+              onClick={handleCall}
+              className="flex-1 h-10 px-3 rounded-lg border border-border hover:bg-surface text-ink text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <Phone className="h-4 w-4 text-brand-orange" />
+              <span>Call Us</span>
+            </button>
+          </div>
 
-      <p className="text-[10px] text-muted text-center leading-tight">
-        Zero brokerage on selected new developments. Your data is kept strictly confidential.
-      </p>
+          <p className="text-[10px] text-muted text-center leading-tight">
+            Zero brokerage on selected new developments. Your data is kept strictly confidential.
+          </p>
+        </>
+      )}
     </div>
   );
 }

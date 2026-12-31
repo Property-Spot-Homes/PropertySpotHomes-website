@@ -1,7 +1,12 @@
+'use client';
+
 import React from 'react';
 import Image from 'next/image';
-import { ExternalLink, FileText } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ExternalLink, FileText, Layers, Lock } from 'lucide-react';
+import { useAuthSession } from '@/components/auth/AuthModalProvider';
 import { isConfiguredNextImageSrc } from '@/lib/utils/property-gallery';
+import { buildAuthQueryHref } from '@/lib/utils/member-gate';
 import type { ResolvedMediaItem } from '@/lib/utils/effective-media';
 
 interface FloorPlanDisplayItem extends ResolvedMediaItem {
@@ -15,8 +20,73 @@ export function FloorPlansGallery({
   title: string;
   floorPlans: FloorPlanDisplayItem[];
 }) {
+  const { isLoggedIn } = useAuthSession();
+  const router = useRouter();
+
   if (!floorPlans || floorPlans.length === 0) {
     return null;
+  }
+
+  const openAuth = (mode: 'register' | 'login') => {
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    router.push(buildAuthQueryHref(mode, pathname, search), { scroll: false });
+  };
+
+  if (isLoggedIn === null) {
+    return (
+      <div
+        className="rounded-2xl border border-border bg-white/80 p-6 animate-pulse space-y-3"
+        aria-busy="true"
+      >
+        <div className="h-4 w-36 rounded bg-gray-200" />
+        <div className="h-6 w-64 max-w-full rounded bg-gray-200" />
+        <div className="h-10 w-48 rounded-full bg-gray-200" />
+      </div>
+    );
+  }
+
+  if (isLoggedIn === false) {
+    return (
+      <div className="relative rounded-2xl border border-brand-orange/25 bg-gradient-to-br from-brand-orange/[0.04] via-white to-brand-purple/[0.04] p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-brand-orange/10 border border-brand-orange/20 text-brand-orange flex items-center justify-center shrink-0">
+              <Layers className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand-orange">
+                <Lock className="w-3 h-3 shrink-0" />
+                <span>Members Only</span>
+              </div>
+              <h2 className="text-base sm:text-lg font-extrabold font-heading text-ink leading-snug">
+                Sign In or Register to View {floorPlans.length === 1 ? 'Floor Plan' : `${floorPlans.length} Floor Plans`}
+              </h2>
+              <p className="text-xs sm:text-sm text-body leading-relaxed">
+                Create a free account or sign in to view exact layout floor plans and room dimensions for {title}.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => openAuth('register')}
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-full bg-gradient-brand text-white px-5 py-2.5 text-xs sm:text-sm font-bold shadow-brand hover:opacity-95 transition-opacity whitespace-nowrap"
+            >
+              Register Free
+            </button>
+            <button
+              type="button"
+              onClick={() => openAuth('login')}
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-full border border-border bg-white text-ink px-5 py-2.5 text-xs sm:text-sm font-bold hover:border-brand-orange hover:text-brand-orange transition-colors whitespace-nowrap"
+            >
+              Sign In
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

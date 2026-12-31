@@ -2,16 +2,17 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getPropertyBySlug, getRelatedProperties, getProperties } from '@/lib/api/properties';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { LeadContactForm } from '@/components/property/LeadContactForm';
 import { PropertyHeaderPriceCard } from '@/components/property/PropertyHeaderPriceCard';
 import { PropertyEMICalculator } from '@/components/property/PropertyEMICalculator';
 import { PropertyCard } from '@/components/home/PropertyCard';
-import { ProtectedPropertyContent } from '@/components/property/ProtectedPropertyContent';
 import { FloorPlansGallery } from '@/components/property/FloorPlansGallery';
 import { PropertyMobileStickyBar } from '@/components/property/PropertyMobileStickyBar';
-import { PropertyLocationMap } from '@/components/property/PropertyLocationMap';
 import { PropertyImageGallery } from '@/components/property/PropertyImageGallery';
+import { EnquiryGateProvider } from '@/components/property/EnquiryGateModal';
+import { GatedBrochureCard } from '@/components/property/GatedBrochureCard';
+import { GatedLocationSection } from '@/components/property/GatedLocationSection';
+import { OfficeContactCard } from '@/components/property/OfficeContactCard';
 import {
   buildGoogleMapsDirectionsUrl,
   hasValidMapCoordinates,
@@ -28,10 +29,7 @@ import {
   ShieldCheck,
   CheckCircle,
   ChevronRight,
-  Phone,
-  MessageSquare,
   ExternalLink,
-  Navigation,
 } from 'lucide-react';
 import { Metadata } from 'next';
 
@@ -138,12 +136,6 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
     : null;
   const isProd = isProductionRuntime();
   const floorPlans = property.effective_media?.floorPlans ?? [];
-  const hasMapOrLocationData = Boolean(
-    property.full_address ||
-      safeGoogleMapsUrl ||
-      directionsUrl ||
-      (mapDisplayLat !== null && mapDisplayLng !== null)
-  );
 
   const propertyJsonLd = {
     '@context': 'https://schema.org',
@@ -193,7 +185,17 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
   };
 
   return (
-    <div className="bg-surface min-h-screen pb-24 lg:pb-16">
+    <EnquiryGateProvider
+      propertyTitle={property.title}
+      propertyPrice={property.price_display}
+      propertyId={property.id}
+      projectId={property.project_id}
+      initialConfiguration={property.configuration}
+      brochureUrl={property.brochure_url}
+      googleMapsUrl={safeGoogleMapsUrl}
+      directionsUrl={directionsUrl}
+    >
+      <div className="bg-surface min-h-screen pb-24 lg:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -258,7 +260,11 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
 
             <div className="flex items-center gap-2 text-xs sm:text-sm text-body">
               <MapPin className="h-4 w-4 text-brand-orange shrink-0" />
-              <span>{property.locality_name}, Mumbai Western Suburbs Corridor</span>
+              <span>
+                {property.full_address
+                  ? `${property.full_address}, ${property.locality_name}`
+                  : `${property.locality_name}, Mumbai Western Suburbs Corridor`}
+              </span>
             </div>
 
             {property.project_id && property.project_slug && (
@@ -454,41 +460,17 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               {/* EMI Calculator — auto-pulls property price */}
               <PropertyEMICalculator propertyPrice={property.price} />
 
-              {/* Members-Only: Floor Plans */}
+              {/* Login/Register Gated: Floor Plans */}
               {floorPlans.length > 0 && (
-                <ProtectedPropertyContent
-                  featureType="floor_plan"
-                  lockTitle={`Register to View ${floorPlans.length === 1 ? 'Floor Plan' : `${floorPlans.length} Floor Plans`}`}
-                  subtitle="Create a free account or sign in to view exact layout floor plans and room dimensions."
-                >
-                  <FloorPlansGallery title={property.title} floorPlans={floorPlans} />
-                </ProtectedPropertyContent>
+                <FloorPlansGallery title={property.title} floorPlans={floorPlans} />
               )}
 
-              {/* Members-Only: Brochure Download */}
-              {property.brochure_url && (
-                <ProtectedPropertyContent
-                  featureType="brochure"
-                  lockTitle="Register to Download Project Brochure"
-                  subtitle="Create a free account or sign in to download the official PDF brochure, floor plans, and specification sheet."
-                >
-                  <div className="bg-white rounded-2xl p-5 border border-border shadow-sm flex items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-base font-bold text-ink">Project Brochure</h2>
-                      <p className="text-xs text-muted mt-0.5">Download floor plans and project details</p>
-                    </div>
-                    <a
-                      href={property.brochure_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download
-                      className="shrink-0 inline-flex items-center gap-2 bg-brand-orange text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-brand-orange/90 transition-colors"
-                    >
-                      Download PDF
-                    </a>
-                  </div>
-                </ProtectedPropertyContent>
-              )}
+              {/* Enquiry-Gated: Brochure Download */}
+              <GatedBrochureCard
+                brochureUrl={property.brochure_url}
+                title="Project Brochure"
+                subtitle="Download floor plans and project details"
+              />
 
               {/* Amenities Grid */}
               {property.amenities && property.amenities.length > 0 && (
@@ -511,77 +493,21 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               )}
 
               {/* Neighborhood & Locality Highlights */}
-              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-border shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-bold font-heading text-ink">
-                    Location Highlights · {property.locality_name}
-                  </h2>
-                  <Link
-                    href={`/properties-in-${property.locality_slug}`}
-                    className="text-xs font-semibold text-brand-orange hover:underline"
-                  >
-                    Explore Locality →
-                  </Link>
-                </div>
-                <p className="text-sm text-body leading-relaxed">
-                  Situated in prime {property.locality_name} with fast commuting to local railway stations, Western Express Highway (NH-48), major schools, and healthcare centers.
-                </p>
-
-                {hasMapOrLocationData && (
-                  <ProtectedPropertyContent
-                    featureType="map"
-                    lockTitle="Register to View Exact Location & Map"
-                    subtitle="Sign in or register free to unlock the exact street address, interactive map pin, and Google Maps directions."
-                  >
-                    <div className="space-y-3 pt-2 border-t border-border/60">
-                      {property.full_address && (
-                        <p className="text-xs text-muted flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-brand-orange shrink-0" />
-                          <span>{property.full_address}</span>
-                        </p>
-                      )}
-
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        {safeGoogleMapsUrl && (
-                          <a
-                            href={safeGoogleMapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>View on Google Maps</span>
-                          </a>
-                        )}
-                        {directionsUrl && (
-                          <a
-                            href={directionsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-orange/10 border border-brand-orange/30 px-4 py-2 text-xs font-semibold text-brand-orange hover:bg-brand-orange hover:text-white transition-colors"
-                          >
-                            <Navigation className="w-3.5 h-3.5" />
-                            <span>Get directions</span>
-                          </a>
-                        )}
-                      </div>
-
-                      {mapDisplayLat !== null && mapDisplayLng !== null && (
-                        <PropertyLocationMap
-                          title={property.title}
-                          localityName={property.locality_name}
-                          localitySlug={property.locality_slug}
-                          lat={mapDisplayLat}
-                          lng={mapDisplayLng}
-                          isProduction={isProd}
-                          zoom={hasCoords ? 16 : 14}
-                          isApproximate={!hasCoords}
-                        />
-                      )}
-                    </div>
-                  </ProtectedPropertyContent>
-                )}
-              </div>
+              <GatedLocationSection
+                title={property.title}
+                heading={`Location Highlights · ${property.locality_name}`}
+                description={`Situated in prime ${property.locality_name} with fast commuting to local railway stations, Western Express Highway (NH-48), major schools, and healthcare centers.`}
+                fullAddress={property.full_address}
+                localityName={property.locality_name}
+                localitySlug={property.locality_slug}
+                lat={mapDisplayLat}
+                lng={mapDisplayLng}
+                isProduction={isProd}
+                hasExactCoords={hasCoords}
+                safeGoogleMapsUrl={safeGoogleMapsUrl}
+                directionsUrl={directionsUrl}
+                googleMapsButtonLabel="View on Google Maps"
+              />
             </div>
 
             {/* Right Column: Sticky Contact & Enquiry Form */}
@@ -594,18 +520,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 initialConfiguration={property.configuration}
               />
 
-              {/* Office & Direct Contact Card */}
-              <div className="bg-gradient-to-br from-brand-purple/5 via-white to-brand-orange/5 rounded-2xl p-5 border border-border text-center space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-brand-purple">
-                  Property Spot Homes Midtown Office
-                </h4>
-                <p className="text-xs text-body leading-relaxed">
-                  Property Spot Homes Private Limited, Shop 12/13, 2nd Floor, The Midtown, Virar Nalasopara Link Road, Near St. Anne&apos;s High School, Sri Prastha Complex, Nalasopara West, Palghar - 401203
-                </p>
-                <div className="pt-2 text-xs font-semibold text-ink">
-                  Helpline: <a href="tel:+917219765947" className="text-brand-orange hover:underline">+91 7219765947</a>
-                </div>
-              </div>
+              <OfficeContactCard propertyTitle={property.title} />
             </div>
           </div>
         </div>
@@ -645,5 +560,6 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
         priceDisplay={property.price_display}
       />
     </div>
+    </EnquiryGateProvider>
   );
 }

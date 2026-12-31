@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button, buttonVariants, cn } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { isConfiguredNextImageSrc } from '@/lib/utils/property-gallery';
-import { MapPin, Maximize2, Layers, PhoneCall, Share2, X, Heart } from 'lucide-react';
+import { MapPin, Maximize2, Layers, ArrowRight, Share2, X, Heart } from 'lucide-react';
 
 export function PropertyCard({ 
   property,
@@ -226,14 +226,14 @@ export function PropertyCard({
             </Button>
           )}
           <Link
-            href={`${targetHref}#contact`}
+            href={targetHref}
             className={cn(
               buttonVariants({ variant: 'primary', size: 'sm' }),
               'flex-1 w-full justify-center group-hover:bg-[#CF5033]'
             )}
           >
-            <PhoneCall className="mr-1.5 h-3.5 w-3.5" />
-            Enquire Now
+            <span>View Details</span>
+            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
           </Link>
         </div>
       </div>

@@ -2,15 +2,18 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   getNextRegistrationPromptDelayMs,
+  hasSeenRegistrationPrompt,
   isAuthOrAdminRoute,
+  isPropertyOrProjectRoute,
+  markRegistrationPromptSeen,
   REGISTRATION_PROMPT_DELAY_MS,
-  REGISTRATION_PROMPT_RETRY_DELAY_MS,
+  REGISTRATION_PROMPT_STORAGE_KEY,
 } from './registration-prompt.ts';
 
-describe('registration recurring prompt gating', () => {
-  it('uses a 10-second initial delay and prompts unregistered visitors on homepage and open pages', () => {
+describe('registration optional once-per-session prompt gating', () => {
+  it('opens once after 10 seconds on general browsing pages', () => {
     assert.equal(REGISTRATION_PROMPT_DELAY_MS, 10_000);
-    assert.equal(REGISTRATION_PROMPT_RETRY_DELAY_MS, 25_000);
+    assert.equal(REGISTRATION_PROMPT_STORAGE_KEY, 'ps_reg_prompt_seen');
 
     for (const openPath of [
       '/',
@@ -30,42 +33,56 @@ describe('registration recurring prompt gating', () => {
           isLoggedIn: false,
           pathname: openPath,
           authParam: null,
-          dismissCount: 0,
+          hasSeenInSession: false,
+          hasOtherModalOpen: false,
         }),
         10_000,
-        `expected 10s initial delay on open page ${openPath}`
+        `expected 10s delay on open page ${openPath}`
       );
     }
   });
 
-  it('re-prompts unregistered visitors after a cooldown when dismissed without registering', () => {
+  it('never reopens once seen or dismissed in the same browser session', () => {
     assert.equal(
       getNextRegistrationPromptDelayMs({
         isLoggedIn: false,
         pathname: '/',
         authParam: null,
-        dismissCount: 1,
+        hasSeenInSession: true,
       }),
-      25_000
+      null
     );
-    assert.equal(
-      getNextRegistrationPromptDelayMs({
-        isLoggedIn: false,
-        pathname: '/blog',
-        authParam: null,
-        dismissCount: 3,
-      }),
-      25_000
-    );
+    assert.equal(hasSeenRegistrationPrompt(), false);
+    assert.doesNotThrow(() => markRegistrationPromptSeen());
   });
 
-  it('stops prompting when logged in, loading, auth modal open, or on admin/auth routes', () => {
+  it('never opens on property, project, admin, or auth routes or while another modal is open', () => {
     assert.equal(getNextRegistrationPromptDelayMs({ isLoggedIn: true, pathname: '/' }), null);
     assert.equal(getNextRegistrationPromptDelayMs({ isLoggedIn: null, pathname: '/' }), null);
     assert.equal(
       getNextRegistrationPromptDelayMs({ isLoggedIn: false, pathname: '/', authParam: 'register' }),
       null
     );
+    assert.equal(
+      getNextRegistrationPromptDelayMs({
+        isLoggedIn: false,
+        pathname: '/buy',
+        hasOtherModalOpen: true,
+      }),
+      null
+    );
+
+    for (const detailRoute of [
+      '/property/deep-sky-2-bhk',
+      '/projects/deep-sky',
+    ]) {
+      assert.equal(isPropertyOrProjectRoute(detailRoute), true);
+      assert.equal(
+        getNextRegistrationPromptDelayMs({ isLoggedIn: false, pathname: detailRoute }),
+        null
+      );
+    }
+
     for (const blocked of ['/admin/dashboard', '/login', '/register', '/auth/reset-password']) {
       assert.equal(isAuthOrAdminRoute(blocked), true);
       assert.equal(getNextRegistrationPromptDelayMs({ isLoggedIn: false, pathname: blocked }), null);

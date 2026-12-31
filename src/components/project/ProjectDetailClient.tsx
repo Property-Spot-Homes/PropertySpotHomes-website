@@ -13,16 +13,20 @@ import {
   Lock,
   MapPin,
   Maximize2,
-  Navigation,
   ShieldCheck,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { PropertyImageGallery } from '@/components/property/PropertyImageGallery';
-import { PropertyLocationMap } from '@/components/property/PropertyLocationMap';
 import { LeadContactForm } from '@/components/property/LeadContactForm';
-import { ProtectedPropertyContent } from '@/components/property/ProtectedPropertyContent';
 import { FloorPlansGallery } from '@/components/property/FloorPlansGallery';
 import { PropertyMobileStickyBar } from '@/components/property/PropertyMobileStickyBar';
+import {
+  EnquiryGateProvider,
+  useOptionalEnquiryGate,
+} from '@/components/property/EnquiryGateModal';
+import { GatedBrochureCard } from '@/components/property/GatedBrochureCard';
+import { GatedLocationSection } from '@/components/property/GatedLocationSection';
+import { OfficeContactCard } from '@/components/property/OfficeContactCard';
 import { useAuthSession } from '@/components/auth/AuthModalProvider';
 import type { PublicProjectDetail } from '@/lib/api/projects-public';
 import { formatIndianPriceRange } from '@/lib/utils/format-indian';
@@ -183,6 +187,88 @@ export function ProjectDetailClient({
   };
 
   return (
+    <EnquiryGateProvider
+      propertyTitle={project.name}
+      propertyPrice={priceRangeDisplay}
+      projectId={project.id}
+      initialConfiguration={selectedConfig}
+      configurationOptions={configOptions}
+      brochureUrl={brochureUrl}
+      googleMapsUrl={safeMapsUrl}
+      directionsUrl={directionsUrl}
+    >
+      <ProjectDetailBody
+        project={project}
+        statusLabel={statusLabel}
+        galleryTab={galleryTab}
+        setGalleryTab={setGalleryTab}
+        activeGallery={activeGallery}
+        configOptions={configOptions}
+        selectedConfig={selectedConfig}
+        setSelectedConfig={setSelectedConfig}
+        isMember={isMember}
+        openFloorPlanAuth={openFloorPlanAuth}
+        projectFloorPlans={projectFloorPlans}
+        brochureUrl={brochureUrl}
+        videoLink={videoLink}
+        uploadedVideoUrl={uploadedVideoUrl}
+        hasCoords={hasCoords}
+        mapDisplayLat={mapDisplayLat}
+        mapDisplayLng={mapDisplayLng}
+        safeMapsUrl={safeMapsUrl}
+        directionsUrl={directionsUrl}
+        priceRangeDisplay={priceRangeDisplay}
+      />
+    </EnquiryGateProvider>
+  );
+}
+
+function ProjectDetailBody({
+  project,
+  statusLabel,
+  galleryTab,
+  setGalleryTab,
+  activeGallery,
+  configOptions,
+  selectedConfig,
+  setSelectedConfig,
+  isMember,
+  openFloorPlanAuth,
+  projectFloorPlans,
+  brochureUrl,
+  videoLink,
+  uploadedVideoUrl,
+  hasCoords,
+  mapDisplayLat,
+  mapDisplayLng,
+  safeMapsUrl,
+  directionsUrl,
+  priceRangeDisplay,
+}: {
+  project: PublicProjectDetail;
+  statusLabel: string;
+  galleryTab: 'all' | PhotoGalleryBucket;
+  setGalleryTab: (tab: 'all' | PhotoGalleryBucket) => void;
+  activeGallery: { cover: string; images: string[] };
+  configOptions: string[];
+  selectedConfig: string;
+  setSelectedConfig: (cfg: string) => void;
+  isMember: boolean;
+  openFloorPlanAuth: () => void;
+  projectFloorPlans: Array<(typeof project.effective_media.floorPlans)[number] & { label: string }>;
+  brochureUrl: string | null;
+  videoLink: typeof project.effective_media.videoLink;
+  uploadedVideoUrl: string | null;
+  hasCoords: boolean;
+  mapDisplayLat: number | null;
+  mapDisplayLng: number | null;
+  safeMapsUrl: string | null;
+  directionsUrl: string | null;
+  priceRangeDisplay: string;
+}) {
+  const gate = useOptionalEnquiryGate();
+
+  return (
     <div className="bg-surface min-h-screen py-8 pb-24 lg:py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Breadcrumb */}
@@ -223,24 +309,41 @@ export function ProjectDetailClient({
 
             <div className="flex items-center gap-1.5 text-sm text-body">
               <MapPin className="h-4 w-4 text-brand-orange shrink-0" />
-              <span>{project.locality_name}, {project.region}</span>
+              <span>
+                {project.full_address
+                  ? `${project.full_address}, ${project.locality_name}, ${project.region}`
+                  : `${project.locality_name}, ${project.region}`}
+              </span>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-border px-5 py-4 shadow-sm shrink-0">
-            <p className="text-[11px] uppercase tracking-wider text-muted font-semibold">
-              Price Range
-            </p>
-            <p className="text-2xl sm:text-3xl font-extrabold font-heading text-brand-orange">
-              {priceRangeDisplay}
-            </p>
-            {configOptions.length > 0 && (
-              <p className="text-xs text-muted mt-0.5">{configOptions.join(' · ')}</p>
+          <div className="bg-white rounded-2xl border border-border px-5 py-4 shadow-sm shrink-0 space-y-3">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted font-semibold">
+                Price Range
+              </p>
+              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-brand-orange">
+                {priceRangeDisplay}
+              </p>
+              {configOptions.length > 0 && (
+                <p className="text-xs text-muted mt-0.5">{configOptions.join(' · ')}</p>
+              )}
+            </div>
+
+            {gate && (
+              <button
+                type="button"
+                onClick={() => gate.openGate('site_visit')}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-brand text-white px-4 py-2 text-xs sm:text-sm font-bold shadow-brand hover:opacity-95 transition-opacity whitespace-nowrap"
+              >
+                <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Contact for Site Visit</span>
+              </button>
             )}
           </div>
         </div>
 
-        {/* Media Gallery (Public), Floor Plans / Brochure / Maps (Members-Only) */}
+        {/* Public Property Info; Floor Plans Behind Login/Register; Brochure, Map & Number Behind Enquiry Gate */}
         <div className="space-y-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
@@ -285,7 +388,7 @@ export function ProjectDetailClient({
                       Configurations &amp; Floor Plans
                     </h2>
                     <p className="text-xs text-muted mt-0.5">
-                      Select a configuration to compare carpet area and pricing. Floor plans unlock with a free account.
+                      Select a configuration to compare carpet area and pricing. Floor plans unlock on sign in.
                     </p>
                   </div>
 
@@ -404,44 +507,17 @@ export function ProjectDetailClient({
                 )}
               </div>
 
-              {/* Members-Only: Floor Plans Preview / Gallery */}
+              {/* Login/Register Gated: Floor Plans */}
               {projectFloorPlans.length > 0 && (
-                <ProtectedPropertyContent
-                  featureType="floor_plan"
-                  lockTitle={`Register to View ${project.name} Floor Plans`}
-                  subtitle="Create a free account or sign in to view detailed unit layouts and downloadable floor plan files."
-                >
-                  <FloorPlansGallery title={project.name} floorPlans={projectFloorPlans} />
-                </ProtectedPropertyContent>
+                <FloorPlansGallery title={project.name} floorPlans={projectFloorPlans} />
               )}
 
-              {/* Members-Only: Official Project Brochure */}
-              {brochureUrl && (
-                <ProtectedPropertyContent
-                  featureType="brochure"
-                  lockTitle={`Register to Download ${project.name} Brochure`}
-                  subtitle="Create a free account or sign in to download the official PDF brochure, floor plans, and payment schedule."
-                >
-                  <div className="bg-white rounded-2xl p-5 border border-border shadow-sm flex items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-base font-bold text-ink">Official Project Brochure</h2>
-                      <p className="text-xs text-muted mt-0.5">
-                        Download floor plans, specifications, and payment schedule
-                      </p>
-                    </div>
-                    <a
-                      href={brochureUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download
-                      className="shrink-0 inline-flex items-center gap-2 bg-brand-orange text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-brand-orange/90 transition-colors"
-                    >
-                      <FileText className="h-4 w-4" />
-                      Download PDF
-                    </a>
-                  </div>
-                </ProtectedPropertyContent>
-              )}
+              {/* Enquiry-Gated: Official Project Brochure */}
+              <GatedBrochureCard
+                brochureUrl={brochureUrl}
+                title="Official Project Brochure"
+                subtitle="Download floor plans, specifications, and payment schedule"
+              />
 
               {/* Video Block (Public Media) */}
               {videoLink && (
@@ -566,77 +642,29 @@ export function ProjectDetailClient({
                 )}
               </div>
 
-              {/* Location Highlights + Members-Only Interactive Map & Directions */}
-              {(hasCoords || hasLocalityCoords || safeMapsUrl || project.full_address) && (
-                <div className="bg-white rounded-2xl p-6 border border-border shadow-sm space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xl font-bold font-heading text-ink">
-                      Location &amp; Connectivity · {project.locality_name}
-                    </h2>
-                    <Link
-                      href={`/properties-in-${project.locality_slug}`}
-                      className="text-xs font-semibold text-brand-orange hover:underline"
-                    >
-                      Explore Locality →
-                    </Link>
-                  </div>
-
-                  <ProtectedPropertyContent
-                    featureType="map"
-                    lockTitle="Register to View Exact Location & Interactive Map"
-                    subtitle="Sign in or register free to unlock the exact project street address, interactive map pin, and Google Maps directions."
-                  >
-                    <div className="space-y-4 pt-2 border-t border-border/60">
-                      {project.full_address && (
-                        <p className="text-xs text-muted flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-brand-orange shrink-0" />
-                          <span>{project.full_address}, {project.locality_name}</span>
-                        </p>
-                      )}
-                      <div className="flex items-center gap-3 flex-wrap">
-                        {directionsUrl && (
-                          <a
-                            href={directionsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-orange hover:underline"
-                          >
-                            <Navigation className="h-3.5 w-3.5" />
-                            Get directions
-                          </a>
-                        )}
-                        {safeMapsUrl && (
-                          <a
-                            href={safeMapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-brand-orange hover:underline"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            Open in Google Maps
-                          </a>
-                        )}
-                      </div>
-                      {mapDisplayLat !== null && mapDisplayLng !== null && (
-                        <PropertyLocationMap
-                          lat={mapDisplayLat}
-                          lng={mapDisplayLng}
-                          title={project.name}
-                          localityName={project.locality_name}
-                          localitySlug={project.locality_slug}
-                          isProduction={process.env.NODE_ENV === 'production'}
-                          zoom={hasCoords ? 16 : 14}
-                          isApproximate={!hasCoords}
-                        />
-                      )}
-                    </div>
-                  </ProtectedPropertyContent>
-                </div>
-              )}
+              {/* Location & Map Preview (Enquiry Gate on map/directions interaction) */}
+              <GatedLocationSection
+                title={project.name}
+                heading={`Location & Connectivity · ${project.locality_name}`}
+                fullAddress={
+                  project.full_address
+                    ? `${project.full_address}, ${project.locality_name}`
+                    : `${project.locality_name}, ${project.region}`
+                }
+                localityName={project.locality_name}
+                localitySlug={project.locality_slug}
+                lat={mapDisplayLat}
+                lng={mapDisplayLng}
+                isProduction={process.env.NODE_ENV === 'production'}
+                hasExactCoords={hasCoords}
+                safeGoogleMapsUrl={safeMapsUrl}
+                directionsUrl={directionsUrl}
+                googleMapsButtonLabel="Open in Google Maps"
+              />
             </div>
 
-            {/* Sticky Enquiry Form */}
-            <div id="contact" className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-28">
+            {/* Sticky Enquiry Form & Midtown Office Card */}
+            <div id="contact" className="lg:col-span-4 lg:sticky lg:top-24 space-y-4 scroll-mt-28">
               <LeadContactForm
                 propertyTitle={project.name}
                 propertyPrice={priceRangeDisplay}
@@ -644,6 +672,8 @@ export function ProjectDetailClient({
                 initialConfiguration={selectedConfig}
                 configurationOptions={configOptions}
               />
+
+              <OfficeContactCard propertyTitle={project.name} />
             </div>
           </div>
         </div>

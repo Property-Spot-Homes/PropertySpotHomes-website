@@ -18,29 +18,20 @@ export function buildAuthQueryHref(
 }
 
 /**
- * Redacts strictly gated fields (brochures, floor plans, exact street address,
- * and Google Maps coordinates/links) for unauthenticated `/api/properties` reads
- * while keeping public media, pricing, amenities, and unit specs visible.
+ * Keeps all public property information (media, pricing, amenities, full address,
+ * coordinates, and brochure link) intact on `/api/properties`, redacting only
+ * login-gated floor plans for unauthenticated callers.
  */
 export function redactPropertyForPublicApi<T extends Record<string, any>>(property: T): T {
-  const redacted: Record<string, any> = {
-    ...property,
-    full_address: '',
-    google_maps_link: '',
-    map_lat: null,
-    map_lng: null,
-    locality_lat: null,
-    locality_lng: null,
-    brochure_url: null,
-  };
-
-  if (property.effective_media && typeof property.effective_media === 'object') {
-    redacted.effective_media = {
-      ...property.effective_media,
-      brochureUrl: null,
-      floorPlans: [],
-    };
+  if (!property.effective_media || typeof property.effective_media !== 'object') {
+    return property;
   }
 
-  return redacted as T;
+  return {
+    ...property,
+    effective_media: {
+      ...property.effective_media,
+      floorPlans: [],
+    },
+  };
 }

@@ -1,5 +1,5 @@
 export const REGISTRATION_PROMPT_DELAY_MS = 10_000;
-export const REGISTRATION_PROMPT_RETRY_DELAY_MS = 25_000;
+export const REGISTRATION_PROMPT_STORAGE_KEY = 'ps_reg_prompt_seen';
 
 export function isAuthOrAdminRoute(pathname?: string | null): boolean {
   if (!pathname) return false;
@@ -11,16 +11,46 @@ export function isAuthOrAdminRoute(pathname?: string | null): boolean {
   );
 }
 
+export function isPropertyOrProjectRoute(pathname?: string | null): boolean {
+  if (!pathname) return false;
+  return (
+    pathname === '/property' ||
+    pathname.startsWith('/property/') ||
+    pathname === '/projects' ||
+    pathname.startsWith('/projects/')
+  );
+}
+
+export function hasSeenRegistrationPrompt(): boolean {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return false;
+    return window.sessionStorage.getItem(REGISTRATION_PROMPT_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markRegistrationPromptSeen(): void {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    window.sessionStorage.setItem(REGISTRATION_PROMPT_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function getNextRegistrationPromptDelayMs(params: {
   isLoggedIn: boolean | null;
   authParam?: string | null;
   pathname?: string | null;
-  dismissCount?: number;
+  hasSeenInSession?: boolean;
+  hasOtherModalOpen?: boolean;
 }): number | null {
   if (params.isLoggedIn !== false) return null;
   if (params.authParam) return null;
+  if (params.hasOtherModalOpen) return null;
+  if (params.hasSeenInSession) return null;
   if (isAuthOrAdminRoute(params.pathname)) return null;
-  return (params.dismissCount ?? 0) > 0
-    ? REGISTRATION_PROMPT_RETRY_DELAY_MS
-    : REGISTRATION_PROMPT_DELAY_MS;
+  if (isPropertyOrProjectRoute(params.pathname)) return null;
+  return REGISTRATION_PROMPT_DELAY_MS;
 }

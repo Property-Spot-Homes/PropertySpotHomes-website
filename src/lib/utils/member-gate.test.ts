@@ -18,7 +18,7 @@ describe('member-gate helpers', () => {
     assert.equal(buildAuthQueryHref('register', '', ''), '?auth=register');
   });
 
-  it('keeps media, price, amenities, and details while redacting floor plans, brochures, and maps', () => {
+  it('keeps public property details while gating only floorPlans when unauthenticated', () => {
     const sample = {
       id: 'prop-1',
       title: 'Deep Sky 2 BHK',
@@ -38,8 +38,6 @@ describe('member-gate helpers', () => {
       google_maps_link: 'https://maps.google.com/?q=19.39,72.83',
       map_lat: 19.39,
       map_lng: 72.83,
-      locality_lat: 19.38,
-      locality_lng: 72.82,
       effective_media: {
         coverImage: 'https://cdn.example.com/cover.jpg',
         galleryImages: [{ url: 'https://cdn.example.com/1.jpg', category: 'exterior' }],
@@ -50,26 +48,13 @@ describe('member-gate helpers', () => {
 
     const out = redactPropertyForPublicApi(sample);
 
-    // Public details preserved
-    assert.equal(out.price, 4500000);
     assert.equal(out.price_display, '₹ 45 Lakhs');
-    assert.equal(out.carpet_area_sqft, 620);
-    assert.deepEqual(out.amenities, ['Gym', 'Parking']);
-    assert.equal(out.images.length, 2);
-    assert.equal(out.video_url, 'https://www.youtube.com/watch?v=abc123');
-    assert.equal(out.uploaded_video_url, 'https://cdn.example.com/tour.mp4');
-    assert.equal(out.effective_media.coverImage, 'https://cdn.example.com/cover.jpg');
-    assert.equal(out.effective_media.galleryImages.length, 1);
-
-    // Restricted documents & location gated
-    assert.equal(out.brochure_url, null);
-    assert.equal(out.full_address, '');
-    assert.equal(out.google_maps_link, '');
-    assert.equal(out.map_lat, null);
-    assert.equal(out.map_lng, null);
-    assert.equal(out.locality_lat, null);
-    assert.equal(out.locality_lng, null);
-    assert.equal(out.effective_media.brochureUrl, null);
+    assert.equal(out.brochure_url, 'https://cdn.example.com/brochure.pdf');
+    assert.equal(out.full_address, 'Plot 12, Sector 4, Vasai East');
+    assert.equal(out.google_maps_link, 'https://maps.google.com/?q=19.39,72.83');
+    assert.equal(out.map_lat, 19.39);
+    assert.equal(out.map_lng, 72.83);
+    assert.equal(out.effective_media.brochureUrl, 'https://cdn.example.com/brochure.pdf');
     assert.deepEqual(out.effective_media.floorPlans, []);
   });
 });

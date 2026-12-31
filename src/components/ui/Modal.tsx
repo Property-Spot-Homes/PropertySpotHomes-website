@@ -19,23 +19,41 @@ export function Modal({ isOpen, onClose, title, children, className }: ModalProp
     } else {
       document.body.style.overflow = 'unset';
     }
+    window.dispatchEvent(new CustomEvent('ps-modal-change'));
     return () => {
       document.body.style.overflow = 'unset';
+      window.dispatchEvent(new CustomEvent('ps-modal-change'));
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
-      
+
       {/* Modal Content */}
-      <div 
+      <div
         className={cn(
           "relative bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-full animate-in fade-in zoom-in-95 duration-200",
           className
@@ -43,8 +61,10 @@ export function Modal({ isOpen, onClose, title, children, className }: ModalProp
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="text-lg font-bold text-ink">{title}</h2>
-          <button 
+          <button
+            type="button"
             onClick={onClose}
+            aria-label="Close modal"
             className="p-2 -mr-2 text-muted hover:text-ink hover:bg-surface rounded-md transition-colors"
           >
             <X className="w-5 h-5" />
