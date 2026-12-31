@@ -112,21 +112,21 @@ export function RegistrationPromptPopup() {
           </div>
 
           <p className="text-sm text-body leading-relaxed">
-            Create a free Property Spot Homes account in under 30 seconds to view verified photos, builder pricing, and project documents.
+            Create a free Property Spot Homes account in under 30 seconds to unlock downloadable floor plans, official project brochures, and exact location maps.
           </p>
 
           <ul className="space-y-2 text-xs sm:text-sm text-ink bg-surface rounded-xl p-4 border border-border/70">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>Property photos, exact unit prices &amp; carpet areas</span>
+              <span>Detailed floor plans &amp; unit layout drawings</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>MahaRERA numbers, floor plans &amp; official brochures</span>
+              <span>Official project brochures &amp; specification PDFs</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>Exact locations, Google Maps links &amp; direct site visits</span>
+              <span>Interactive location maps, exact addresses &amp; directions</span>
             </li>
           </ul>
 

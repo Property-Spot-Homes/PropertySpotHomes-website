@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getProperties, PropertyFilterParams } from '@/lib/api/properties';
 import { getAuthenticatedAdminClient } from '@/lib/api/admin-auth-guard';
 import { createClient } from '@/utils/supabase/server';
+import { redactPropertyForPublicApi } from '@/lib/utils/member-gate';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,28 +67,7 @@ export async function GET(req: NextRequest) {
     if (!user) {
       return NextResponse.json({
         ...result,
-        properties: result.properties.map((p) => ({
-          ...p,
-          price: 0,
-          price_display: 'Login to View Price',
-          carpet_area_sqft: 0,
-          floor: 0,
-          total_floors: 0,
-          full_address: '',
-          google_maps_link: '',
-          rera_number: '',
-          images: [],
-          map_lat: null,
-          map_lng: null,
-          brochure_url: null,
-          video_url: null,
-          uploaded_video_url: null,
-          min_price: undefined,
-          max_price: undefined,
-          min_carpet_area: undefined,
-          max_carpet_area: undefined,
-          sibling_configs: [],
-        })),
+        properties: result.properties.map((p) => redactPropertyForPublicApi(p)),
       });
     }
 

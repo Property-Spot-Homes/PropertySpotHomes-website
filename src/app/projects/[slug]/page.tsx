@@ -31,7 +31,7 @@ export async function generateMetadata({
   const ogImage = resolveShareImageUrl(project.effective_media.coverImage);
   const canonicalUrl = `https://propertyspothomes.com/projects/${project.slug}`;
   const description =
-    `${project.name} in ${project.locality_name}, ${project.region}. Register or sign in on Property Spot Homes to unlock verified pricing, photos, floor plans & MahaRERA details.`.substring(
+    `${project.name} in ${project.locality_name}, ${project.region}. View photos, amenities, configurations & pricing; register free for floor plans, brochures & maps.`.substring(
       0,
       160
     );

@@ -34,7 +34,9 @@ export function SavePropertyButton({ propertyId, initialSaved = false }: SavePro
             description: 'Please sign in to save properties to your shortlist.',
             type: 'error',
           });
-          router.push('/?auth=login&redirect=' + encodeURIComponent(window.location.pathname));
+          const params = new URLSearchParams(window.location.search);
+          params.set('auth', 'login');
+          router.push(`${window.location.pathname}?${params.toString()}`, { scroll: false });
         } else {
           toast({
             title: 'Error',

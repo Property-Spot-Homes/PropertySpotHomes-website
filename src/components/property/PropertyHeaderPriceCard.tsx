@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { useAuthSession } from '@/components/auth/AuthModalProvider';
 import { SavePropertyButton } from '@/components/property/SavePropertyButton';
 
 interface PropertyHeaderPriceCardProps {
@@ -17,12 +16,6 @@ export function PropertyHeaderPriceCard({
   price,
   carpetAreaSqft,
 }: PropertyHeaderPriceCardProps) {
-  const { isLoggedIn } = useAuthSession();
-
-  if (isLoggedIn !== true) {
-    return null;
-  }
-
   const perSqft =
     carpetAreaSqft > 0 && price > 0
       ? Math.round(price / carpetAreaSqft).toLocaleString('en-IN')

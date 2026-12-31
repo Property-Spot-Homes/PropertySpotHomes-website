@@ -8,6 +8,7 @@ import { PropertyHeaderPriceCard } from '@/components/property/PropertyHeaderPri
 import { PropertyEMICalculator } from '@/components/property/PropertyEMICalculator';
 import { PropertyCard } from '@/components/home/PropertyCard';
 import { ProtectedPropertyContent } from '@/components/property/ProtectedPropertyContent';
+import { FloorPlansGallery } from '@/components/property/FloorPlansGallery';
 import { PropertyMobileStickyBar } from '@/components/property/PropertyMobileStickyBar';
 import { PropertyLocationMap } from '@/components/property/PropertyLocationMap';
 import { PropertyImageGallery } from '@/components/property/PropertyImageGallery';
@@ -61,7 +62,7 @@ export async function generateMetadata({ params }: PropertyDetailPageProps): Pro
       : property.possession_status === 'under_construction'
       ? 'Under Construction'
       : property.possession_status || 'Available';
-  const metaDescription = `${property.title} — ${property.configuration} in ${property.locality_name} (${possessionText}). Register or sign in on Property Spot Homes to view pricing, photos & floor plans.`.substring(0, 160);
+  const metaDescription = `${property.title} (${property.price_display}) — ${property.configuration} in ${property.locality_name} (${possessionText}). View photos, amenities & details on Property Spot Homes.`.substring(0, 160);
 
   const canonicalUrl =
     property.project_id && property.project_slug
@@ -76,7 +77,7 @@ export async function generateMetadata({ params }: PropertyDetailPageProps): Pro
     },
     openGraph: {
       title: `${property.title} | Property Spot Homes`,
-      description: `${property.configuration} in ${property.locality_name}. Sign in to view verified pricing, photos & MahaRERA details.`,
+      description: `${property.price_display} · ${property.configuration} in ${property.locality_name}. View photos, amenities & carpet area; register for floor plans, brochures & maps.`,
       url: canonicalUrl,
       siteName: 'Property Spot Homes',
       locale: 'en_IN',
@@ -86,7 +87,7 @@ export async function generateMetadata({ params }: PropertyDetailPageProps): Pro
     twitter: {
       card: 'summary_large_image',
       title: `${property.title} | Property Spot Homes`,
-      description: `${property.configuration} in ${property.locality_name}. Sign in to view verified pricing & details.`,
+      description: `${property.price_display} · ${property.configuration} in ${property.locality_name}. View photos, amenities & details.`,
       images: [ogImageUrl],
     },
   };
@@ -136,6 +137,13 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
     ? buildGoogleMapsDirectionsUrl(property.map_lat, property.map_lng)
     : null;
   const isProd = isProductionRuntime();
+  const floorPlans = property.effective_media?.floorPlans ?? [];
+  const hasMapOrLocationData = Boolean(
+    property.full_address ||
+      safeGoogleMapsUrl ||
+      directionsUrl ||
+      (mapDisplayLat !== null && mapDisplayLng !== null)
+  );
 
   const propertyJsonLd = {
     '@context': 'https://schema.org',
@@ -185,7 +193,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
   };
 
   return (
-    <div className="bg-surface min-h-screen pb-20 lg:pb-16">
+    <div className="bg-surface min-h-screen pb-24 lg:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -291,7 +299,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
             )}
           </div>
 
-          {/* Price Header Block (Members Only) */}
+          {/* Price Header Block */}
           <PropertyHeaderPriceCard
             propertyId={property.id}
             priceDisplay={property.price_display}
@@ -300,16 +308,15 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
           />
         </div>
 
-        {/* Unified Members-Only Gate: Photo Gallery + Specs, Amenities, Map & Lead Form */}
-        <ProtectedPropertyContent lockTitle="Unlock Full Property Details">
-          <div className="space-y-8">
-            <PropertyImageGallery
-              title={property.title}
-              coverImage={property.cover_image}
-              images={property.images}
-            />
+        {/* Media, Pricing, Specs, Amenities & Enquiry Open; Floor Plans, Brochures & Maps Members-Only */}
+        <div className="space-y-8">
+          <PropertyImageGallery
+            title={property.title}
+            coverImage={property.cover_image}
+            images={property.images}
+          />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Details, Specs, Amenities, Description */}
             <div className="lg:col-span-8 space-y-8">
               {/* Video Walkthrough (Instagram, YouTube, Facebook, Vimeo, or HTTPS link) */}
@@ -374,25 +381,6 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                       className="w-full h-full object-contain"
                     />
                   </div>
-                </div>
-              )}
-
-              {/* Brochure Download */}
-              {(property as any).brochure_url && (
-                <div className="bg-white rounded-2xl p-5 border border-border shadow-sm flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-base font-bold text-ink">Project Brochure</h2>
-                    <p className="text-xs text-muted mt-0.5">Download floor plans and project details</p>
-                  </div>
-                  <a
-                    href={(property as any).brochure_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download
-                    className="shrink-0 inline-flex items-center gap-2 bg-brand-orange text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-brand-orange/90 transition-colors"
-                  >
-                    Download PDF
-                  </a>
                 </div>
               )}
 
@@ -466,6 +454,42 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               {/* EMI Calculator — auto-pulls property price */}
               <PropertyEMICalculator propertyPrice={property.price} />
 
+              {/* Members-Only: Floor Plans */}
+              {floorPlans.length > 0 && (
+                <ProtectedPropertyContent
+                  featureType="floor_plan"
+                  lockTitle={`Register to View ${floorPlans.length === 1 ? 'Floor Plan' : `${floorPlans.length} Floor Plans`}`}
+                  subtitle="Create a free account or sign in to view exact layout floor plans and room dimensions."
+                >
+                  <FloorPlansGallery title={property.title} floorPlans={floorPlans} />
+                </ProtectedPropertyContent>
+              )}
+
+              {/* Members-Only: Brochure Download */}
+              {property.brochure_url && (
+                <ProtectedPropertyContent
+                  featureType="brochure"
+                  lockTitle="Register to Download Project Brochure"
+                  subtitle="Create a free account or sign in to download the official PDF brochure, floor plans, and specification sheet."
+                >
+                  <div className="bg-white rounded-2xl p-5 border border-border shadow-sm flex items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-base font-bold text-ink">Project Brochure</h2>
+                      <p className="text-xs text-muted mt-0.5">Download floor plans and project details</p>
+                    </div>
+                    <a
+                      href={property.brochure_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="shrink-0 inline-flex items-center gap-2 bg-brand-orange text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-brand-orange/90 transition-colors"
+                    >
+                      Download PDF
+                    </a>
+                  </div>
+                </ProtectedPropertyContent>
+              )}
+
               {/* Amenities Grid */}
               {property.amenities && property.amenities.length > 0 && (
                 <div className="bg-white rounded-2xl p-6 sm:p-8 border border-border shadow-sm space-y-4">
@@ -502,53 +526,60 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 <p className="text-sm text-body leading-relaxed">
                   Situated in prime {property.locality_name} with fast commuting to local railway stations, Western Express Highway (NH-48), major schools, and healthcare centers.
                 </p>
-                {property.full_address && (
-                  <p className="text-xs text-muted flex items-center gap-1.5 pt-2">
-                    <MapPin className="w-3.5 h-3.5 text-brand-orange shrink-0" />
-                    <span>{property.full_address}</span>
-                  </p>
-                )}
 
-                {(safeGoogleMapsUrl || (directionsUrl && hasCoords) || (mapDisplayLat !== null && mapDisplayLng !== null)) && (
-                  <div className="pt-3 border-t border-border/60 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      {safeGoogleMapsUrl && (
-                        <a
-                          href={safeGoogleMapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>View on Google Maps</span>
-                        </a>
+                {hasMapOrLocationData && (
+                  <ProtectedPropertyContent
+                    featureType="map"
+                    lockTitle="Register to View Exact Location & Map"
+                    subtitle="Sign in or register free to unlock the exact street address, interactive map pin, and Google Maps directions."
+                  >
+                    <div className="space-y-3 pt-2 border-t border-border/60">
+                      {property.full_address && (
+                        <p className="text-xs text-muted flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-brand-orange shrink-0" />
+                          <span>{property.full_address}</span>
+                        </p>
                       )}
-                      {directionsUrl && (
-                        <a
-                          href={directionsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-orange/10 border border-brand-orange/30 px-4 py-2 text-xs font-semibold text-brand-orange hover:bg-brand-orange hover:text-white transition-colors"
-                        >
-                          <Navigation className="w-3.5 h-3.5" />
-                          <span>Get directions</span>
-                        </a>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {safeGoogleMapsUrl && (
+                          <a
+                            href={safeGoogleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink hover:border-brand-orange hover:text-brand-orange transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>View on Google Maps</span>
+                          </a>
+                        )}
+                        {directionsUrl && (
+                          <a
+                            href={directionsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-orange/10 border border-brand-orange/30 px-4 py-2 text-xs font-semibold text-brand-orange hover:bg-brand-orange hover:text-white transition-colors"
+                          >
+                            <Navigation className="w-3.5 h-3.5" />
+                            <span>Get directions</span>
+                          </a>
+                        )}
+                      </div>
+
+                      {mapDisplayLat !== null && mapDisplayLng !== null && (
+                        <PropertyLocationMap
+                          title={property.title}
+                          localityName={property.locality_name}
+                          localitySlug={property.locality_slug}
+                          lat={mapDisplayLat}
+                          lng={mapDisplayLng}
+                          isProduction={isProd}
+                          zoom={hasCoords ? 16 : 14}
+                          isApproximate={!hasCoords}
+                        />
                       )}
                     </div>
-
-                    {mapDisplayLat !== null && mapDisplayLng !== null && (
-                      <PropertyLocationMap
-                        title={property.title}
-                        localityName={property.locality_name}
-                        localitySlug={property.locality_slug}
-                        lat={mapDisplayLat}
-                        lng={mapDisplayLng}
-                        isProduction={isProd}
-                        zoom={hasCoords ? 16 : 14}
-                        isApproximate={!hasCoords}
-                      />
-                    )}
-                  </div>
+                  </ProtectedPropertyContent>
                 )}
               </div>
             </div>
@@ -577,8 +608,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               </div>
             </div>
           </div>
-          </div>
-        </ProtectedPropertyContent>
+        </div>
 
         {/* Similar / Related Properties Carousel */}
         {relatedProperties.length > 0 && (

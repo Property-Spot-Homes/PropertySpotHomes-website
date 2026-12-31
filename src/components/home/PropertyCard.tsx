@@ -8,8 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button, buttonVariants, cn } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { isConfiguredNextImageSrc } from '@/lib/utils/property-gallery';
-import { useAuthSession } from '@/components/auth/AuthModalProvider';
-import { MapPin, Maximize2, Layers, PhoneCall, Share2, X, Heart, Lock } from 'lucide-react';
+import { MapPin, Maximize2, Layers, PhoneCall, Share2, X, Heart } from 'lucide-react';
 
 export function PropertyCard({ 
   property,
@@ -34,8 +33,6 @@ export function PropertyCard({
 }) {
   const { toast } = useToast();
   const router = useRouter();
-  const { isLoggedIn } = useAuthSession();
-  const showSensitiveDetails = isLoggedIn === true;
 
   const targetHref = property.card_href || `/property/${property.slug}`;
 
@@ -163,16 +160,9 @@ export function PropertyCard({
         <div className="space-y-2">
           {/* Price & Configuration Row */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            {showSensitiveDetails ? (
-              <p className="text-xl font-bold font-heading text-brand-orange">
-                {property.price_display}
-              </p>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/10 border border-brand-orange/25 px-2.5 py-0.5 text-[11px] font-bold text-brand-orange">
-                <Lock className="h-3 w-3 shrink-0" />
-                <span>Price Locked</span>
-              </span>
-            )}
+            <p className="text-xl font-bold font-heading text-brand-orange">
+              {property.price_display}
+            </p>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-orange/10 text-brand-orange">
               {property.configuration_label || property.configuration}
             </span>
@@ -191,28 +181,22 @@ export function PropertyCard({
           <div className="flex items-center gap-1.5">
             <Maximize2 className="h-3.5 w-3.5 text-muted shrink-0" />
             <span>
-              {showSensitiveDetails
-                ? property.is_project_group &&
-                  property.min_carpet_area &&
-                  property.max_carpet_area &&
-                  property.max_carpet_area > property.min_carpet_area
-                  ? `${property.min_carpet_area}–${property.max_carpet_area} sq ft`
-                  : `${property.carpet_area_sqft} sq ft carpet`
-                : 'Carpet area locked'}
+              {property.is_project_group &&
+              property.min_carpet_area &&
+              property.max_carpet_area &&
+              property.max_carpet_area > property.min_carpet_area
+                ? `${property.min_carpet_area}–${property.max_carpet_area} sq ft`
+                : `${property.carpet_area_sqft} sq ft carpet`}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5 text-muted shrink-0" />
             <span>
-              {showSensitiveDetails
-                ? property.is_project_group
-                  ? `${property.matching_config_count || 1} config${(property.matching_config_count || 1) === 1 ? '' : 's'}`
-                  : property.floor > 0
-                  ? `Floor ${property.floor} of ${property.total_floors}`
-                  : 'Ground Floor'
-                : property.is_project_group
+              {property.is_project_group
                 ? `${property.matching_config_count || 1} config${(property.matching_config_count || 1) === 1 ? '' : 's'}`
-                : 'Specs locked'}
+                : property.floor > 0
+                ? `Floor ${property.floor} of ${property.total_floors}`
+                : 'Ground Floor'}
             </span>
           </div>
         </div>
@@ -241,34 +225,16 @@ export function PropertyCard({
               <X className="h-4 w-4" />
             </Button>
           )}
-          {showSensitiveDetails ? (
-            <Link
-              href={`${targetHref}#contact`}
-              className={cn(
-                buttonVariants({ variant: 'primary', size: 'sm' }),
-                'flex-1 w-full justify-center group-hover:bg-[#CF5033]'
-              )}
-            >
-              <PhoneCall className="mr-1.5 h-3.5 w-3.5" />
-              Enquire Now
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                router.push(`?auth=login&redirect=${encodeURIComponent(targetHref)}`, { scroll: false });
-              }}
-              className={cn(
-                buttonVariants({ variant: 'primary', size: 'sm' }),
-                'flex-1 w-full justify-center group-hover:bg-[#CF5033]'
-              )}
-            >
-              <Lock className="mr-1.5 h-3.5 w-3.5" />
-              Unlock Details
-            </button>
-          )}
+          <Link
+            href={`${targetHref}#contact`}
+            className={cn(
+              buttonVariants({ variant: 'primary', size: 'sm' }),
+              'flex-1 w-full justify-center group-hover:bg-[#CF5033]'
+            )}
+          >
+            <PhoneCall className="mr-1.5 h-3.5 w-3.5" />
+            Enquire Now
+          </Link>
         </div>
       </div>
     </div>
